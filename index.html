@@ -356,13 +356,17 @@
       { no: 20, lokasi: "Simpang Terban / Mirota", slot: "Sore Pulang Kerja", jam: "16.45–17.00", motor: 280, mobil: 90, total: 370, idle: 4.8, kondisi: "Sangat padat (terlewat 1–2 siklus)", co2: 56.95, ispu: 285.48, kategori: "SANGAT TIDAK SEHAT (Merah)", pohon: 98.2, v_arus: 3.60, rho: 0.96, antrean: 76.8, rekomendasi: "Alihkan ke Gerbang Lembah / Jl. Kaliurang", kerugian: 898032, risiko: 67.9 }
     ];
 
-    // Real Coordinates for the 4 Monitoring Points around UGM
+    // Verified Exact OSM Coordinates for the 4 Monitoring Points around UGM
     const nodeCoordinates = {
-      "Simpang Terban / Mirota": [-7.7797, 110.3752],
-      "Bundaran UGM": [-7.7753, 110.3777],
-      "Gerbang Lembah UGM": [-7.7745, 110.3842],
-      "Simpang Klebengan": [-7.7684, 110.3872]
+      "Simpang Terban / Mirota": [-7.77855, 110.37572],
+      "Bundaran UGM": [-7.77619, 110.37605],
+      "Gerbang Lembah UGM": [-7.77450, 110.38240],
+      "Simpang Klebengan": [-7.76680, 110.38580]
     };
+
+    // Cache & race-guard for OSRM road-snapped routing
+    const osrmRouteCache = {};
+    let routeRequestSeq = 0;
 
     // PermenLHK P.14/2020 Complete Categorization
     function getIspuStyle(ispu) {
@@ -381,7 +385,7 @@
 
     // 1. INITIALIZE LEAFLET MAP WITH REAL STREETS OF UGM
     function initLeafletMap() {
-      const ugmCenter = [-7.7725, 110.3805];
+      const ugmCenter = [-7.7718, 110.3788];
       mapInstance = L.map('campusMap', {
         center: ugmCenter,
         zoom: 15,
@@ -733,12 +737,18 @@
       let isAlert = false;
       let routeCoords = [];
 
-      // Destination Labels & Target Coords
+      // Destination Labels & Exact OSM Coords
       const destInfo = {
-        fmipa: { name: "Klaster MIPA / Teknik / Biologi (Utara)", coord: [-7.7665, 110.3768] },
-        gsp: { name: "Balairung / GSP / Psikologi (Tengah)", coord: [-7.7713, 110.3778] },
-        lembah: { name: "Klaster Lembah / FEB / Wisdom Park (Timur)", coord: [-7.7745, 110.3842] }
+        fmipa: { name: "Klaster MIPA / Teknik / Biologi (Utara)", coord: [-7.76708, 110.37565] },
+        gsp: { name: "Balairung / GSP / Psikologi (Tengah)", coord: [-7.77022, 110.37796] },
+        lembah: { name: "Klaster Lembah / FEB / Wisdom Park (Timur)", coord: [-7.77039, 110.38238] }
       };
+
+      const pTerban = [-7.77855, 110.37572];
+      const pBundaran = [-7.77619, 110.37605];
+      const pLembah = [-7.77450, 110.38240];
+      const pKlebengan = [-7.76680, 110.38580];
+      const pJakalUtara = [-7.76180, 110.37660];
 
       if (origin === "selatan") {
         if (terban.ispu > 100) {
@@ -748,28 +758,11 @@
                   <strong>Rekomendasi Dijkstra Menuju ${destInfo[dest].name}:</strong><br>
                   Belok ke timur menyusuri <strong>Jl. Cik Di Tiro → Masuk via Gerbang Lembah UGM</strong> (ISPU ${lembah.ispu.toFixed(1)}, waktu tempuh ~${t_terban_lembah} mnt). Arus ini memangkas paparan polutan hingga 68% dibanding melewati Simpang Terban.`;
           
-          // Route coordinates: Terban -> Cik Di Tiro -> Lembah -> Destination
-          if (dest === "lembah") {
-            routeCoords = [
-              [-7.7797, 110.3752], [-7.7801, 110.3780], [-7.7795, 110.3835], [-7.7745, 110.3842]
-            ];
-          } else if (dest === "gsp") {
-            routeCoords = [
-              [-7.7797, 110.3752], [-7.7801, 110.3780], [-7.7795, 110.3835], [-7.7745, 110.3842],
-              [-7.7730, 110.3805], [-7.7713, 110.3778]
-            ];
-          } else { // fmipa
-            routeCoords = [
-              [-7.7797, 110.3752], [-7.7801, 110.3780], [-7.7795, 110.3835], [-7.7745, 110.3842],
-              [-7.7695, 110.3842], [-7.7675, 110.3810], [-7.7665, 110.3768]
-            ];
-          }
+          routeCoords = [pTerban, pLembah, destInfo[dest].coord];
         } else {
           title = `✅ Jalur Selatan Kondusif (ISPU Terban: ${terban.ispu.toFixed(1)})`;
           desc = `Simpang Terban dalam kategori Sedang. Anda dapat melaju normal via <strong>Jl. Terban → Bundaran UGM</strong> langsung menuju ${destInfo[dest].name}.`;
-          routeCoords = [
-            [-7.7797, 110.3752], [-7.7770, 110.3768], [-7.7753, 110.3777], destInfo[dest].coord
-          ];
+          routeCoords = [pTerban, pBundaran, destInfo[dest].coord];
         }
       } else if (origin === "timur") {
         if (klebengan.ispu > 100) {
@@ -779,17 +772,11 @@
                   <strong>Rekomendasi Dijkstra Menuju ${destInfo[dest].name}:</strong><br>
                   Alihkan rute ke selatan melalui <strong>Jl. Agro / Koridor Wisdom Park menuju Gerbang Lembah UGM</strong> (ISPU ${lembah.ispu.toFixed(1)}, kecepatan ${lembah.v_arus} km/jam), lalu lanjut ke ${destInfo[dest].name}.`;
           
-          if (dest === "lembah") {
-            routeCoords = [[-7.7684, 110.3872], [-7.7715, 110.3855], [-7.7745, 110.3842]];
-          } else if (dest === "gsp") {
-            routeCoords = [[-7.7684, 110.3872], [-7.7715, 110.3855], [-7.7745, 110.3842], [-7.7730, 110.3805], [-7.7713, 110.3778]];
-          } else { // fmipa
-            routeCoords = [[-7.7684, 110.3872], [-7.7680, 110.3820], [-7.7665, 110.3768]];
-          }
+          routeCoords = [pKlebengan, pLembah, destInfo[dest].coord];
         } else {
           title = `✅ Simpang Klebengan Lancar (ISPU: ${klebengan.ispu.toFixed(1)})`;
           desc = `Arus di Klebengan lancar (${klebengan.v_arus} km/jam). Anda dapat langsung melintas melalui Jl. Agro menuju ${destInfo[dest].name}.`;
-          routeCoords = [[-7.7684, 110.3872], [-7.7680, 110.3820], destInfo[dest].coord];
+          routeCoords = [pKlebengan, destInfo[dest].coord];
         }
       } else { // utara (Jl. Kaliurang)
         if (bundaran.ispu > 100 || klebengan.ispu > 100) {
@@ -797,12 +784,12 @@
           title = `⚠️ Waspada Kongesti Bundaran UGM (${bundaran.ispu.toFixed(1)}) & Klebengan (${klebengan.ispu.toFixed(1)})`;
           desc = `Untuk menghindari akumulasi gas buang di Bundaran UGM,<br>
                   <strong>Rekomendasi Dijkstra Menuju ${destInfo[dest].name}:</strong><br>
-                  Gunakan pintu masuk <strong>Pogung / Jl. Kaliurang Utara</strong> langsung ke Klaster MIPA/Teknik, atau akses lingkar luar Agro untuk menuju ${destInfo[dest].name}.`;
-          routeCoords = [[-7.7615, 110.3780], [-7.7650, 110.3775], destInfo[dest].coord];
+                  Gunakan pintu masuk <strong>Pogung / Jl. Kaliurang Utara</strong> langsung ke Klaster MIPA/Teknik, atau akses lingkar dalam kampus menuju ${destInfo[dest].name}.`;
+          routeCoords = [pJakalUtara, destInfo[dest].coord];
         } else {
           title = `✅ Koridor Jl. Kaliurang – Bundaran UGM Sehat (ISPU ${bundaran.ispu.toFixed(1)})`;
           desc = `Kualitas udara area kampus terpantau dalam ambang aman. Rute utama Jl. Kaliurang menuju ${destInfo[dest].name} sangat lancar (${bundaran.v_arus} km/jam).`;
-          routeCoords = [[-7.7615, 110.3780], [-7.7680, 110.3776], [-7.7713, 110.3778], destInfo[dest].coord];
+          routeCoords = [pJakalUtara, destInfo[dest].coord];
         }
       }
 
@@ -814,39 +801,78 @@
         <p class="text-xs leading-relaxed">${desc}</p>
       `;
 
-      // Update Map Polyline
-      if (mapInstance && mapRouteGroup) {
-        mapRouteGroup.clearLayers();
-        
-        // Draw Route Polyline
-        const routeLine = L.polyline(routeCoords, {
-          color: '#FBB03B',
-          weight: 6,
-          opacity: 0.95,
-          lineCap: 'round',
-          lineJoin: 'round',
-          dashArray: isAlert ? '8, 8' : null
-        }).addTo(mapRouteGroup);
+      // Update Map Polyline (Snapped to Real Roads via OSRM)
+      drawSnappedRoute(routeCoords, isAlert, destInfo[dest].name);
+    }
 
-        // Origin & Destination Markers on Real Map
-        const startIcon = L.divIcon({
-          className: 'map-flag-start',
-          html: `<div class="bg-blue-600 text-white font-bold text-[10px] px-2 py-0.5 rounded-full shadow-md border-2 border-white">🚩 Awal</div>`,
-          iconSize: [50, 20],
-          iconAnchor: [25, 10]
-        });
-        L.marker(routeCoords[0], { icon: startIcon }).addTo(mapRouteGroup);
+    async function drawSnappedRoute(waypoints, isAlert, destLabel) {
+      if (!mapInstance || !mapRouteGroup) return;
+      const reqId = ++routeRequestSeq;
+      const cacheKey = waypoints.map(c => c[0].toFixed(5) + "," + c[1].toFixed(5)).join("|");
 
-        const endIcon = L.divIcon({
-          className: 'map-flag-end',
-          html: `<div class="bg-emerald-600 text-white font-bold text-[10px] px-2 py-0.5 rounded-full shadow-md border-2 border-white">🎯 Tujuan</div>`,
-          iconSize: [60, 20],
-          iconAnchor: [30, 10]
-        });
-        L.marker(routeCoords[routeCoords.length - 1], { icon: endIcon }).addTo(mapRouteGroup);
+      let snappedLatLngs = osrmRouteCache[cacheKey];
 
-        mapInstance.fitBounds(routeLine.getBounds(), { padding: [40, 40], maxZoom: 16 });
+      if (!snappedLatLngs) {
+        try {
+          const coordStr = waypoints.map(c => `${c[1]},${c[0]}`).join(";");
+          const url = `https://router.project-osrm.org/route/v1/driving/${coordStr}?overview=full&geometries=geojson`;
+          const res = await fetch(url);
+          if (res.ok) {
+            const data = await res.json();
+            if (data.code === "Ok" && data.routes && data.routes[0]) {
+              snappedLatLngs = data.routes[0].geometry.coordinates.map(([lng, lat]) => [lat, lng]);
+              osrmRouteCache[cacheKey] = snappedLatLngs;
+            }
+          }
+        } catch (err) {
+          console.warn("OSRM fallback to waypoints:", err);
+        }
       }
+
+      // Ignore outdated async responses
+      if (reqId !== routeRequestSeq) return;
+
+      const finalCoords = snappedLatLngs && snappedLatLngs.length > 1 ? snappedLatLngs : waypoints;
+      mapRouteGroup.clearLayers();
+
+      // Outer Navy Casing Line (makes route crisp & clear on OSM roads)
+      L.polyline(finalCoords, {
+        color: '#073C64',
+        weight: 9,
+        opacity: 0.85,
+        lineCap: 'round',
+        lineJoin: 'round'
+      }).addTo(mapRouteGroup);
+
+      // Inner Glowing Gold/Green Core Line
+      const routeLine = L.polyline(finalCoords, {
+        color: isAlert ? '#FBB03B' : '#10B981',
+        weight: 5,
+        opacity: 1,
+        lineCap: 'round',
+        lineJoin: 'round'
+      }).addTo(mapRouteGroup);
+
+      // Origin & Destination Markers on Real Road
+      const startIcon = L.divIcon({
+        className: 'map-flag-start',
+        html: `<div class="bg-[#073C64] text-white font-bold text-[10px] px-2.5 py-0.5 rounded-full shadow-md border-2 border-white whitespace-nowrap">🚩 Awal</div>`,
+        iconSize: [56, 22],
+        iconAnchor: [28, 11]
+      });
+      L.marker(finalCoords[0], { icon: startIcon }).addTo(mapRouteGroup);
+
+      const endIcon = L.divIcon({
+        className: 'map-flag-end',
+        html: `<div class="bg-emerald-600 text-white font-bold text-[10px] px-2.5 py-0.5 rounded-full shadow-md border-2 border-white whitespace-nowrap">🎯 Tujuan</div>`,
+        iconSize: [66, 22],
+        iconAnchor: [33, 11]
+      });
+      L.marker(finalCoords[finalCoords.length - 1], { icon: endIcon })
+        .bindTooltip(destLabel, { direction: 'top' })
+        .addTo(mapRouteGroup);
+
+      mapInstance.fitBounds(routeLine.getBounds(), { padding: [45, 45], maxZoom: 16 });
     }
 
     // EVENT LISTENERS
