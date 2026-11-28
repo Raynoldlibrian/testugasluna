@@ -454,10 +454,17 @@
               <div>
                 <label for="inRouteType" class="block text-xs font-bold text-slate-700 mb-1">3. Jenis Rute:</label>
                 <select id="inRouteType" class="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs font-bold text-slate-800 bg-white">
-                  <option value="alert">⚠️ Alih Rute (Hindari Macet)</option>
+                  <option value="alert">⚠️ Alih Rute (Aktif saat ISPU &gt; 100)</option>
                   <option value="normal">✅ Rute Normal (Kondusif)</option>
                 </select>
               </div>
+            </div>
+
+            <div>
+              <label for="inRouteObsId" class="block text-xs font-bold text-slate-700 mb-1">Titik Observasi Pemicu Alih Rute (Opsional):</label>
+              <select id="inRouteObsId" class="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs font-semibold text-slate-800 bg-white">
+                <option value="">Otomatis (Aktif jika ada titik ISPU &gt; 100)</option>
+              </select>
             </div>
 
             <div class="bg-white rounded-lg p-3 border border-slate-200 space-y-2">
@@ -589,6 +596,7 @@
           id: "rt_selatan_alih",
           name: "Dari Selatan (Alih Rute: Terban → Cik Di Tiro → Bundaran UGM)",
           destId: "dest_bundaran",
+          obsId: "obs_mirota",
           type: "alert",
           antiUTurn: false,
           waypoints: [
@@ -601,6 +609,7 @@
           id: "rt_selatan_normal",
           name: "Dari Selatan (Normal: Terban → Simpang Mirota → Bundaran UGM)",
           destId: "dest_bundaran",
+          obsId: "obs_mirota",
           type: "normal",
           antiUTurn: false,
           waypoints: [
@@ -614,6 +623,7 @@
           id: "rt_timur_lembah",
           name: "Dari Timur (Alih Rute: Klebengan → Gerbang Lembah → GSP)",
           destId: "dest_gsp",
+          obsId: "obs_klebengan",
           type: "alert",
           antiUTurn: false,
           waypoints: [
@@ -845,7 +855,24 @@
       });
     }
 
+    function isRouteActiveForSlot(route, slotRows) {
+      if (route.type !== "alert") return true;
+      // Cek titik observasi pemicu spesifik jika dipilih
+      if (route.obsId) {
+        const obs = appState.observations.find(o => o.id === route.obsId);
+        if (obs) {
+          const row = slotRows.find(r => r.lokasi.toLowerCase() === obs.name.toLowerCase());
+          if (row) return row.ispu > 100;
+        }
+      }
+      // Fallback: aktif hanya jika ada titik observasi pada slot ini yang ISPU > 100 (Tidak Sehat)
+      return slotRows.some(r => r.ispu > 100);
+    }
+
     function syncDashboardRouteSelectors() {
+      const selectedSlot = document.getElementById("slotSelector").value;
+      const slotRows = gamaflowData.filter(d => d.slot === selectedSlot);
+
       const destSel = document.getElementById("dashboardDestFilter");
       const prevDest = destSel.value || "ALL";
       destSel.innerHTML = `<option value="ALL">Semua Titik Tujuan (${appState.destinations.length})</option>` +
@@ -855,14 +882,20 @@
       const routeSel = document.getElementById("dashboardRouteSelector");
       const prevRoute = routeSel.value;
       const filterDest = destSel.value;
-      const filteredRoutes = filterDest === "ALL"
+      const destMatched = filterDest === "ALL"
         ? appState.routes
         : appState.routes.filter(r => r.destId === filterDest);
 
-      if (!filteredRoutes.length) {
-        routeSel.innerHTML = `<option value="">-- Belum ada rute untuk tujuan ini (buat di Setting Rute) --</option>`;
+      // Sembunyikan rute pengalihan (alert) jika titik observasi sudah Hijau/Biru (ISPU <= 100)
+      const activeRoutes = destMatched.filter(r => isRouteActiveForSlot(r, slotRows));
+
+      if (!activeRoutes.length) {
+        const hadHiddenAlert = destMatched.some(r => r.type === "alert");
+        routeSel.innerHTML = hadHiddenAlert
+          ? `<option value="__HEALTHY__">✅ Kondisi Sehat/Sedang (ISPU ≤ 100) — Pengalihan Tidak Diperlukan</option>`
+          : `<option value="">-- Belum ada rute untuk tujuan ini (buat di Setting Rute) --</option>`;
       } else {
-        routeSel.innerHTML = filteredRoutes.map(r => {
+        routeSel.innerHTML = activeRoutes.map(r => {
           const badge = r.type === "alert" ? "⚠️ " : "✅ ";
           return `<option value="${r.id}">${badge}${r.name}</option>`;
         }).join("");
@@ -873,6 +906,7 @@
     function updateDashboard() {
       const selectedSlot = document.getElementById("slotSelector").value;
       const slotRows = gamaflowData.filter(d => d.slot === selectedSlot);
+      syncDashboardRouteSelectors();
 
       // Hero KPIs
       document.getElementById("activeSlotTag").textContent = `Slot Aktif: ${slotRows[0].jam} WIB (${selectedSlot})`;
@@ -1051,6 +1085,16 @@
       const routeId = document.getElementById("dashboardRouteSelector").value;
       const box = document.getElementById("routeDecisionBox");
       const routeObj = appState.routes.find(r => r.id === routeId);
+
+      if (routeId === "__HEALTHY__") {
+        box.className = "mt-4 rounded-xl p-4 border-l-4 bg-emerald-50 border-emerald-500 text-emerald-950";
+        box.innerHTML = `
+          <p class="text-xs sm:text-sm font-black mb-1">✅ Kualitas Udara Kondusif (ISPU ≤ 100)</p>
+          <p class="text-xs leading-relaxed">Titik observasi pada slot waktu ini berada pada kategori <strong>Baik / Sedang</strong>. Rute pengalihan otomatis disembunyikan karena jalur utama aman dilalui mahasiswa.</p>
+        `;
+        if (dashRouteLayer) dashRouteLayer.clearLayers();
+        return;
+      }
 
       if (!routeObj) {
         box.className = "mt-4 rounded-xl p-4 border-l-4 bg-slate-50 border-slate-300 text-slate-700";
@@ -1275,13 +1319,19 @@
         renderSettingWorkspace();
       }));
 
-      // Sync Destination Dropdown in Section C
+      // Sync Destination & Observation Dropdowns in Section C
       const selDestC = document.getElementById("inRouteDestId");
       const prevDestC = selDestC.value;
       selDestC.innerHTML = appState.destinations.length
         ? appState.destinations.map(d => `<option value="${d.id}">${d.name}</option>`).join("")
         : `<option value="">-- Tambah tujuan dulu di Tab B --</option>`;
       if ([...selDestC.options].some(o => o.value === prevDestC)) selDestC.value = prevDestC;
+
+      const selObsC = document.getElementById("inRouteObsId");
+      const prevObsC = selObsC.value;
+      selObsC.innerHTML = `<option value="">Otomatis (Aktif jika ada titik ISPU > 100)</option>` +
+        appState.observations.map(o => `<option value="${o.id}">Saat ${o.name} Tidak Sehat (ISPU > 100)</option>`).join("");
+      if ([...selObsC.options].some(o => o.value === prevObsC)) selObsC.value = prevObsC;
 
       // C. List Routes
       document.getElementById("countRoutes").textContent = appState.routes.length;
@@ -1308,6 +1358,7 @@
         edEditingRouteId = r.id;
         document.getElementById("inRouteName").value = r.name;
         document.getElementById("inRouteDestId").value = r.destId || "";
+        document.getElementById("inRouteObsId").value = r.obsId || "";
         document.getElementById("inRouteType").value = r.type || "alert";
         document.getElementById("inRouteAntiUTurn").checked = !!r.antiUTurn;
         document.getElementById("inRouteNote").value = r.note || "";
@@ -1551,6 +1602,7 @@
         id: edEditingRouteId || ("rt_" + Date.now()),
         name,
         destId: document.getElementById("inRouteDestId").value,
+        obsId: document.getElementById("inRouteObsId").value,
         type: document.getElementById("inRouteType").value,
         antiUTurn: document.getElementById("inRouteAntiUTurn").checked,
         waypoints: cloneObj(edDraftWaypoints),
