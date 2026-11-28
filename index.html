@@ -10,7 +10,7 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
   
-  <!-- Leaflet.js for Interactive Map with Real Street Geometry -->
+  <!-- Leaflet.js for Interactive Real-Street Maps -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 
@@ -36,7 +36,6 @@
       70% { transform: scale(1); box-shadow: 0 0 0 8px rgba(251, 176, 59, 0); }
       100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(251, 176, 59, 0); }
     }
-    /* Leaflet customization */
     .leaflet-popup-content-wrapper {
       border-radius: 14px;
       box-shadow: 0 10px 25px -5px rgba(0,0,0,0.15);
@@ -47,7 +46,6 @@
       line-height: 1.4;
       font-family: 'Plus Jakarta Sans', sans-serif;
     }
-    /* Custom Map Marker Pulse */
     .map-pulse-marker {
       border-radius: 50%;
       border: 3px solid #FFFFFF;
@@ -64,11 +62,12 @@
 </head>
 <body class="min-h-screen flex flex-col">
 
-  <!-- TOP NAVBAR UGM (Single Official Emblem, Clean & Modern) -->
-  <header class="ugm-navy text-white border-b-4 ugm-border-gold sticky top-0 z-50 shadow-md">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-4">
-      <div class="flex items-center gap-3.5">
-        <div class="bg-white/95 p-1 rounded-2xl shadow-md flex items-center justify-center w-11 h-11 border border-amber-300/40 overflow-hidden">
+  <!-- TOP NAVBAR UGM -->
+  <header class="ugm-navy text-white border-b-4 ugm-border-gold sticky top-0 z-[1000] shadow-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand -->
+      <div class="flex items-center gap-3">
+        <div class="bg-white/95 p-1 rounded-2xl shadow-md flex items-center justify-center w-11 h-11 border border-amber-300/40 overflow-hidden shrink-0">
           <img src="cropped-Simbol-Logo-Garis-1.png" alt="Lambang Universitas Gadjah Mada" class="w-9 h-9 object-contain"
                onerror="if(!this.dataset.tried){this.dataset.tried='1';this.src='https://upload.wikimedia.org/wikipedia/id/9/95/Logo_resmi_UGM.png';}else{this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><circle cx=%2250%22 cy=%2250%22 r=%2246%22 fill=%22%23073C64%22 stroke=%22%23FBB03B%22 stroke-width=%226%22/><text x=%2250%22 y=%2258%22 font-family=%22sans-serif%22 font-size=%2228%22 font-weight=%22900%22 fill=%22%23FBB03B%22 text-anchor=%22middle%22>UGM</text></svg>';}">
         </div>
@@ -77,40 +76,46 @@
             <h1 class="text-xl sm:text-2xl font-black tracking-tight text-white">
               GAMA<span class="ugm-gold-text">FLOW</span>
             </h1>
-            <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-white/15 text-amber-300 border border-amber-300/30">
+            <span class="hidden sm:inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-white/15 text-amber-300 border border-amber-300/30">
               Smart Mobility & ISPU
             </span>
           </div>
-          <p class="text-xs text-slate-200">Sistem Monitoring Mobilitas Kampus & Kualitas Udara • Universitas Gadjah Mada</p>
+          <p class="text-[11px] text-slate-200">Monitoring Mobilitas Kampus & Kualitas Udara • UGM</p>
         </div>
       </div>
 
-      <!-- TIME SLOT SELECTOR & SETTING RUTE -->
-      <div class="flex flex-wrap items-center gap-2.5">
-        <div class="flex items-center gap-3 bg-white/10 backdrop-blur-sm px-4 py-2 rounded-xl border border-white/15 shadow-sm">
-          <span class="w-2.5 h-2.5 rounded-full ugm-gold pulse-dot shrink-0"></span>
-          <label for="slotSelector" class="text-xs font-semibold text-amber-200 whitespace-nowrap">Slot Waktu Pantau:</label>
-          <select id="slotSelector" class="bg-[#052B49] text-white text-xs sm:text-sm font-bold rounded-lg px-3 py-1.5 border border-amber-400/50 focus:outline-none focus:ring-2 focus:ring-amber-400 cursor-pointer">
-            <option value="Pagi Pergi Kantor">07.00–07.15 WIB (Pagi Pergi Kantor / Kuliah)</option>
-            <option value="Pagi Menjelang Siang">09.30–09.45 WIB (Pagi Menjelang Siang)</option>
-            <option value="Siang Jam Istirahat">12.15–12.30 WIB (Siang Jam Istirahat)</option>
-            <option value="Siang Menjelang Sore">14.30–14.45 WIB (Siang Menjelang Sore)</option>
-            <option value="Sore Pulang Kerja" selected>16.45–17.00 WIB (Sore Pulang Kerja / Kuliah)</option>
-          </select>
-        </div>
-        <button id="btnOpenRouteSettingsNav" class="px-3.5 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-[#073C64] text-xs font-extrabold shadow-md transition flex items-center gap-1.5 cursor-pointer">
+      <!-- MAIN NAVIGATION TABS (Dashboard vs Setting Rute) -->
+      <nav class="flex items-center bg-[#052B49] p-1 rounded-xl border border-white/15">
+        <button id="navTabDashboard" type="button" class="px-4 py-2 rounded-lg text-xs font-extrabold transition flex items-center gap-1.5 bg-amber-400 text-[#073C64] shadow cursor-pointer">
+          <span>📊 Dashboard</span>
+        </button>
+        <button id="navTabSetting" type="button" class="px-4 py-2 rounded-lg text-xs font-extrabold transition flex items-center gap-1.5 text-slate-200 hover:text-white cursor-pointer">
           <span>⚙️ Setting Rute</span>
         </button>
+      </nav>
+
+      <!-- TIME SLOT SELECTOR -->
+      <div id="navSlotBox" class="flex items-center gap-2.5 bg-white/10 backdrop-blur-sm px-3.5 py-2 rounded-xl border border-white/15 shadow-sm">
+        <span class="w-2.5 h-2.5 rounded-full ugm-gold pulse-dot shrink-0"></span>
+        <label for="slotSelector" class="text-xs font-semibold text-amber-200 whitespace-nowrap hidden md:inline">Slot Waktu:</label>
+        <select id="slotSelector" class="bg-[#052B49] text-white text-xs font-bold rounded-lg px-2.5 py-1.5 border border-amber-400/50 focus:outline-none focus:ring-2 focus:ring-amber-400 cursor-pointer">
+          <option value="Pagi Pergi Kantor">07.00–07.15 WIB (Pagi Pergi Kantor / Kuliah)</option>
+          <option value="Pagi Menjelang Siang">09.30–09.45 WIB (Pagi Menjelang Siang)</option>
+          <option value="Siang Jam Istirahat">12.15–12.30 WIB (Siang Jam Istirahat)</option>
+          <option value="Siang Menjelang Sore">14.30–14.45 WIB (Siang Menjelang Sore)</option>
+          <option value="Sore Pulang Kerja" selected>16.45–17.00 WIB (Sore Pulang Kerja / Kuliah)</option>
+        </select>
       </div>
     </div>
   </header>
 
-  <!-- MAIN CONTENT -->
-  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex-1 space-y-6">
+  <!-- ===================================================================== -->
+  <!-- TAB 1: DASHBOARD MONITORING                                           -->
+  <!-- ===================================================================== -->
+  <main id="viewDashboard" class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 flex-1 space-y-6">
 
-    <!-- RESTRUCTURED HERO BANNER (Clean, Executive, No Distracting Duplicate Logo) -->
+    <!-- HERO BANNER -->
     <section class="bg-gradient-to-r from-[#073C64] via-[#094A7B] to-[#073C64] rounded-2xl p-6 text-white card-shadow border border-[#073C64]/30 relative overflow-hidden">
-      <!-- Decorative ambient shapes -->
       <div class="absolute -top-12 -right-12 w-64 h-64 bg-amber-400/10 rounded-full blur-3xl pointer-events-none"></div>
       <div class="absolute -bottom-12 left-1/3 w-64 h-64 bg-blue-400/10 rounded-full blur-3xl pointer-events-none"></div>
 
@@ -128,15 +133,14 @@
             Sistem pengawasan cerdas berbasis kamera YOLOv8 dan pemodelan dispersi emisi. Berkontribusilah menjaga emisi rendah di kawasan kampus UGM dengan memprioritaskan <strong>berjalan kaki, sepeda kampus, atau Trans Gadjah Mada</strong>.
           </p>
 
-          <!-- MINI STATS BAR -->
-          <div class="pt-2 flex flex-wrap items-center gap-4 text-xs">
+          <div class="pt-2 flex flex-wrap items-center gap-3 text-xs">
             <div class="flex items-center gap-1.5 bg-white/10 px-3 py-1.5 rounded-lg border border-white/10">
-              <span class="text-amber-300 font-bold">Total Kendaraan Terpantau:</span>
+              <span class="text-amber-300 font-bold">Total Kendaraan:</span>
               <span id="heroTotalVehicles" class="font-black text-white text-sm">1.182 unit</span>
             </div>
             <div class="flex items-center gap-1.5 bg-white/10 px-3 py-1.5 rounded-lg border border-white/10">
-              <span class="text-amber-300 font-bold">Rerata ISPU Kawasan:</span>
-              <span id="heroAvgIspu" class="font-black text-white text-sm">185.6 (Tidak Sehat)</span>
+              <span class="text-amber-300 font-bold">Rerata ISPU:</span>
+              <span id="heroAvgIspu" class="font-black text-white text-sm">185.6</span>
             </div>
             <div class="flex items-center gap-1.5 bg-white/10 px-3 py-1.5 rounded-lg border border-white/10">
               <span class="text-amber-300 font-bold">Total Emisi CO₂:</span>
@@ -145,7 +149,6 @@
           </div>
         </div>
 
-        <!-- QUICK BEST ROUTE STATUS BADGE -->
         <div class="bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl p-5 min-w-[260px] text-center shrink-0 w-full lg:w-auto shadow-inner">
           <div class="flex items-center justify-center gap-1.5 text-[11px] uppercase tracking-wider text-amber-200 font-bold mb-1">
             <span>🛡️ Akses Masuk Terbaik</span>
@@ -159,7 +162,7 @@
       </div>
     </section>
 
-    <!-- 4 CORRIDOR MONITORING CARDS (NEW ORB BACKGROUND DESIGN, NO STRIP BORDER) -->
+    <!-- 4 CORRIDOR MONITORING CARDS (ORB BACKGROUND DESIGN) -->
     <section>
       <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
         <div>
@@ -168,7 +171,7 @@
           </h3>
           <p class="text-xs text-slate-500">Kamera Deteksi YOLOv8 • Pengamatan Interval 15 Menit</p>
         </div>
-        <div class="flex items-center gap-2 text-xs font-medium text-slate-600 bg-white px-3 py-1.5 rounded-lg border border-slate-200">
+        <div class="flex flex-wrap items-center gap-2 text-xs font-medium text-slate-600 bg-white px-3 py-1.5 rounded-lg border border-slate-200">
           <span class="w-2 h-2 rounded-full bg-emerald-500"></span> Baik (&le;50)
           <span class="w-2 h-2 rounded-full bg-sky-500 ml-1"></span> Sedang (51–100)
           <span class="w-2 h-2 rounded-full bg-amber-500 ml-1"></span> Tidak Sehat (101–200)
@@ -176,108 +179,90 @@
         </div>
       </div>
 
-      <!-- Dynamic Cards Container -->
-      <div id="corridorCards" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-        <!-- Injected dynamically by JavaScript with Glowing Orb Style -->
-      </div>
+      <div id="corridorCards" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4"></div>
     </section>
 
-    <!-- SPATIAL MAP (LEAFLET OSM) + INTELLIGENT DIJKSTRA ROUTE ADVISOR -->
+    <!-- ROUTE NAVIGATOR + REAL STREET MAP -->
     <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
       
-      <!-- LEFT: ROUTE ADVISOR & DIJKSTRA ENGINE -->
+      <!-- LEFT: NAVIGATOR RUTE (TERHUBUNG LANGSUNG DENGAN HASIL TAB SETTING RUTE) -->
       <div class="lg:col-span-5 bg-white rounded-2xl p-5 card-shadow border border-slate-200/90 flex flex-col justify-between space-y-4">
         <div>
           <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
             <div>
               <h3 class="text-base font-black ugm-navy-text">🛣️ Navigator Rute Sehat Kampus</h3>
-              <p class="text-xs text-slate-500">Algoritma Dijkstra Terintegrasi Ambang ISPU (&gt;100)</p>
+              <p class="text-xs text-slate-500">Rute otomatis terhubung dengan hasil Tab Setting Rute</p>
             </div>
-            <span class="px-2.5 py-1 rounded-lg bg-blue-50 text-[#073C64] text-xs font-bold border border-blue-200">
-              Auto-Reroute
-            </span>
+            <button id="btnGoSettingFromNav" type="button" class="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 text-xs font-bold transition cursor-pointer">
+              ⚙️ Atur Rute
+            </button>
           </div>
 
           <div class="space-y-3.5">
             <div>
-              <label for="originSelector" class="block text-xs font-bold text-slate-700 mb-1">1. Titik Awal / Arah Masuk Mahasiswa:</label>
-              <select id="originSelector" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-xs sm:text-sm font-bold text-slate-800 bg-slate-50 focus:bg-white focus:outline-none focus:border-[#073C64] transition">
-                <option value="selatan">Dari Selatan (Simpang Terban / Mirota / Cik Di Tiro)</option>
-                <option value="timur">Dari Timur (Simpang Klebengan / Gejayan / UNY)</option>
-                <option value="utara">Dari Utara (Jl. Kaliurang / Sleman / Pogung)</option>
+              <label for="dashboardDestFilter" class="block text-xs font-bold text-slate-700 mb-1">1. Filter Tujuan Kampus (Opsional):</label>
+              <select id="dashboardDestFilter" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-xs sm:text-sm font-bold text-slate-800 bg-slate-50 focus:bg-white focus:outline-none focus:border-[#073C64] transition">
+                <option value="ALL">Semua Titik Tujuan</option>
               </select>
             </div>
 
             <div>
-              <label for="destSelector" class="block text-xs font-bold text-slate-700 mb-1">2. Tujuan Klaster Fakultas / Gedung Kampus:</label>
-              <select id="destSelector" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-xs sm:text-sm font-bold text-slate-800 bg-slate-50 focus:bg-white focus:outline-none focus:border-[#073C64] transition">
-                <option value="fmipa">Klaster MIPA / Teknik / Biologi (Kawasan Utara)</option>
-                <option value="gsp">Balairung / GSP / Filsafat / Psikologi (Kawasan Tengah)</option>
-                <option value="lembah">Fapet / FTP / FEB / Wisdom Park (Kawasan Lembah Timur)</option>
+              <label for="dashboardRouteSelector" class="block text-xs font-bold text-slate-700 mb-1">2. Pilih Rute / Arah Kedatangan Mahasiswa:</label>
+              <select id="dashboardRouteSelector" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-xs sm:text-sm font-bold text-slate-800 bg-slate-50 focus:bg-white focus:outline-none focus:border-[#073C64] transition">
+                <!-- Diisi otomatis dari daftar rute di Tab Setting Rute -->
               </select>
             </div>
           </div>
 
-          <!-- DYNAMIC RECOMMENDATION RESULT BOX -->
-          <div id="routeDecisionBox" class="mt-4 rounded-xl p-4 border-l-4 transition-all">
-            <!-- Populated by JS -->
-          </div>
+          <!-- DYNAMIC RECOMMENDATION BOX -->
+          <div id="routeDecisionBox" class="mt-4 rounded-xl p-4 border-l-4 transition-all"></div>
         </div>
 
-        <!-- DYNAMIC GRAPH WEIGHT MATRIX TABLE -->
+        <!-- DYNAMIC GRAPH WEIGHT MATRIX -->
         <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200/80">
           <div class="flex items-center justify-between mb-2">
             <p class="text-[11px] font-bold uppercase tracking-wider text-slate-600">Matriks Bobot Graf Jaringan UGM</p>
             <span id="matrixSlotIndicator" class="text-[10px] font-semibold text-slate-400">16.45 WIB</span>
           </div>
-          <div id="graphWeightList" class="space-y-1.5 text-xs">
-            <!-- Dynamically calculated times based on active slot's v_arus -->
-          </div>
+          <div id="graphWeightList" class="space-y-1.5 text-xs"></div>
         </div>
       </div>
 
-      <!-- RIGHT: REAL STREET MAP VIA LEAFLET & OPENSTREETMAP TILES -->
+      <!-- RIGHT: REAL STREET MAP (HASIL SETTING RUTE) -->
       <div class="lg:col-span-7 bg-white rounded-2xl p-5 card-shadow border border-slate-200/90 flex flex-col">
         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3 mb-3">
           <div>
             <h3 class="text-base font-black ugm-navy-text flex items-center gap-1.5">
-              <span>🗺️ Peta Geografis Dispersi ISPU & Pola Jalan UGM</span>
+              <span>🗺️ Peta Geografis Dispersi ISPU & Rute Pengalihan UGM</span>
             </h3>
-            <p class="text-xs text-slate-500">Peta jalan riil OpenStreetMap • Lingkaran mewakili radius dispersi polutan</p>
+            <p class="text-xs text-slate-500">Menampilkan titik observasi, tujuan, dan rute hasil konfigurasi Setting Rute</p>
           </div>
           <div class="flex items-center gap-2">
-            <button id="btnOpenRouteSettingsMap" class="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 text-xs font-bold transition flex items-center gap-1">
-              <span>⚙️ Setting Rute</span>
-            </button>
-            <button id="btnResetMapView" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition flex items-center gap-1">
-              <span>🎯 Fokus UGM</span>
+            <button id="btnResetMapView" type="button" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition cursor-pointer">
+              🎯 Fokus UGM
             </button>
           </div>
         </div>
 
-        <!-- REAL MAP LEAFLET CONTAINER -->
-        <div class="relative flex-1 rounded-xl overflow-hidden min-h-[380px] border border-slate-200 shadow-inner">
-          <div id="campusMap" class="w-full h-full min-h-[380px] z-10"></div>
-          
-          <!-- Mini Floating Map Guide -->
-          <div class="absolute bottom-3 left-3 z-[400] bg-white/90 backdrop-blur-md px-3 py-2 rounded-xl text-[11px] font-semibold text-slate-700 shadow-md border border-slate-200/70 flex items-center gap-3">
-            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#10B981]"></span> Area Kampus Hijau</span>
-            <span class="flex items-center gap-1.5"><span class="w-3 h-1 bg-[#FBB03B] rounded-full"></span> Rute Rekomendasi</span>
+        <div class="relative flex-1 rounded-xl overflow-hidden min-h-[420px] border border-slate-200 shadow-inner">
+          <div id="campusMap" class="w-full h-full min-h-[420px] z-10"></div>
+          <div class="absolute bottom-3 left-3 z-[400] bg-white/90 backdrop-blur-md px-3 py-2 rounded-xl text-[11px] font-semibold text-slate-700 shadow-md border border-slate-200/70 flex flex-wrap items-center gap-3">
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#10B981]"></span> Zona Kampus Hijau</span>
+            <span class="flex items-center gap-1.5"><span class="w-3 h-1 bg-[#FBB03B] rounded-full"></span> Alih Rute</span>
+            <span class="flex items-center gap-1.5"><span class="w-3 h-1 bg-[#10B981] rounded-full"></span> Rute Normal</span>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- ANALYTICAL CHARTS (KIMIA ISPU + FISIKA GREENSHIELDS) -->
+    <!-- ANALYTICAL CHARTS -->
     <section class="grid grid-cols-1 lg:grid-cols-2 gap-6">
       <div class="bg-white rounded-2xl p-5 card-shadow border border-slate-200/90">
         <div class="mb-3">
           <h3 class="text-base font-black ugm-navy-text">🌫️ Tren Indeks ISPU CO Sepanjang Hari (PermenLHK P.14/2020)</h3>
           <p class="text-xs text-slate-500">Garis putus-putus merah menandai ambang batas ISPU = 100 (Batas Sehat → Tidak Sehat)</p>
         </div>
-        <div class="h-64">
-          <canvas id="ispuChart"></canvas>
-        </div>
+        <div class="h-64"><canvas id="ispuChart"></canvas></div>
       </div>
 
       <div class="bg-white rounded-2xl p-5 card-shadow border border-slate-200/90">
@@ -285,13 +270,11 @@
           <h3 class="text-base font-black ugm-navy-text">⚡ Model Greenshields: Volume vs Kecepatan Arus</h3>
           <p class="text-xs text-slate-500">Slot waktu aktif: <span id="chartSlotLabel" class="font-bold text-[#073C64]">Sore Pulang Kerja</span></p>
         </div>
-        <div class="h-64">
-          <canvas id="trafficChart"></canvas>
-        </div>
+        <div class="h-64"><canvas id="trafficChart"></canvas></div>
       </div>
     </section>
 
-    <!-- MULTIDISCIPLINARY 8-PRODI SUMMARY TABLE -->
+    <!-- MULTIDISCIPLINARY TABLE -->
     <section class="bg-white rounded-2xl p-5 card-shadow border border-slate-200/90">
       <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
         <div>
@@ -317,14 +300,220 @@
               <th class="py-3 px-3 rounded-tr-xl font-bold">Aksi Rute</th>
             </tr>
           </thead>
-          <tbody id="detailTableBody" class="divide-y divide-slate-200">
-            <!-- Populated by JS -->
-          </tbody>
+          <tbody id="detailTableBody" class="divide-y divide-slate-200"></tbody>
         </table>
       </div>
     </section>
 
   </main>
+
+  <!-- ===================================================================== -->
+  <!-- TAB 2: SETTING RUTE (A. TITIK OBSERVASI, B. TITIK TUJUAN, C. RUTE)    -->
+  <!-- ===================================================================== -->
+  <section id="viewSettingRute" class="hidden max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 flex-1 space-y-5">
+
+    <!-- Top Bar Setting Rute -->
+    <div class="bg-white rounded-2xl p-4 sm:p-5 card-shadow border border-slate-200 flex flex-wrap items-center justify-between gap-4">
+      <div>
+        <h2 class="text-lg sm:text-xl font-black ugm-navy-text flex items-center gap-2">
+          <span>⚙️ Setting Rute & Rekayasa Lalu Lintas UGM</span>
+        </h2>
+        <p class="text-xs text-slate-500 mt-0.5">
+          Tentukan <strong>(A) Titik Observasi</strong>, <strong>(B) Titik Tujuan</strong>, dan <strong>(C) Rute Pengalihan</strong> langsung di peta. Hasilnya otomatis tampil di Tab Dashboard.
+        </p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="btnCopyJson" type="button" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition cursor-pointer">
+          📋 Salin JSON
+        </button>
+        <button id="btnImportJson" type="button" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition cursor-pointer">
+          📥 Import JSON
+        </button>
+        <button id="btnResetDefault" type="button" class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold transition cursor-pointer">
+          🔄 Reset Default
+        </button>
+        <button id="btnBackToDashboard" type="button" class="px-4 py-2 rounded-xl bg-[#073C64] hover:bg-[#094A7B] text-white text-xs font-extrabold shadow-md transition cursor-pointer">
+          ✅ Lihat Hasil di Dashboard
+        </button>
+      </div>
+    </div>
+
+    <!-- Main 2-Column Workspace: Left (A/B/C Panel) + Right (Interactive Map) -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- LEFT PANEL: A, B, C -->
+      <div class="lg:col-span-5 bg-white rounded-2xl p-4 sm:p-5 card-shadow border border-slate-200 space-y-4">
+        
+        <!-- Sub-Tab Selector A / B / C -->
+        <div class="grid grid-cols-3 gap-1.5 bg-slate-100 p-1 rounded-xl">
+          <button id="subTabObs" type="button" class="py-2 px-2 rounded-lg text-xs font-extrabold transition bg-[#073C64] text-white shadow cursor-pointer">
+            A. Observasi
+          </button>
+          <button id="subTabDest" type="button" class="py-2 px-2 rounded-lg text-xs font-extrabold transition text-slate-600 hover:text-slate-900 cursor-pointer">
+            B. Tujuan
+          </button>
+          <button id="subTabRoute" type="button" class="py-2 px-2 rounded-lg text-xs font-extrabold transition text-slate-600 hover:text-slate-900 cursor-pointer">
+            C. Rute
+          </button>
+        </div>
+
+        <!-- =============================================================== -->
+        <!-- SECTION A: TITIK OBSERVASI                                      -->
+        <!-- =============================================================== -->
+        <div id="panelSecA" class="space-y-4">
+          <div class="bg-slate-50 rounded-xl p-4 border border-slate-200 space-y-3">
+            <h3 class="text-xs font-black uppercase tracking-wider text-[#073C64]">A. Input Titik Observasi (Kemacetan / ISPU)</h3>
+            <div>
+              <label for="inObsName" class="block text-xs font-bold text-slate-700 mb-1">1. Nama Lokasi Observasi:</label>
+              <input id="inObsName" type="text" placeholder="Contoh: Simpang Mirota / Simpang Terban" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs font-semibold text-slate-800 focus:outline-none focus:border-[#073C64]">
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">2. Koordinat di Peta (Klik Peta di Kanan):</label>
+              <div class="flex gap-2">
+                <input id="inObsCoord" type="text" readonly placeholder="Klik peta untuk mengambil titik..." class="flex-1 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-mono text-slate-600">
+                <button id="btnPickObs" type="button" class="px-3 py-2 rounded-lg bg-amber-400 hover:bg-amber-300 text-[#073C64] text-xs font-extrabold shrink-0 cursor-pointer">
+                  📍 Klik Peta
+                </button>
+              </div>
+            </div>
+            <button id="btnAddObs" type="button" class="w-full py-2.5 rounded-xl bg-[#073C64] hover:bg-[#094A7B] text-white text-xs font-extrabold shadow transition cursor-pointer">
+              + Tambah Titik Observasi
+            </button>
+          </div>
+
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <p class="text-xs font-extrabold text-slate-700">Daftar Titik Observasi (<span id="countObs">0</span>)</p>
+              <span class="text-[10px] text-slate-400">Pin merah bisa digeser di peta</span>
+            </div>
+            <div id="listObs" class="space-y-2 max-h-72 overflow-y-auto pr-1"></div>
+          </div>
+        </div>
+
+        <!-- =============================================================== -->
+        <!-- SECTION B: TITIK TUJUAN                                         -->
+        <!-- =============================================================== -->
+        <div id="panelSecB" class="hidden space-y-4">
+          <div class="bg-slate-50 rounded-xl p-4 border border-slate-200 space-y-3">
+            <h3 class="text-xs font-black uppercase tracking-wider text-[#073C64]">B. Input Titik Tujuan Kampus</h3>
+            <div>
+              <label for="inDestName" class="block text-xs font-bold text-slate-700 mb-1">1. Nama Tujuan / Klaster Fakultas:</label>
+              <input id="inDestName" type="text" placeholder="Contoh: Bundaran UGM / FMIPA / GSP" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs font-semibold text-slate-800 focus:outline-none focus:border-[#073C64]">
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">2. Koordinat Tujuan (Klik Peta di Kanan):</label>
+              <div class="flex gap-2">
+                <input id="inDestCoord" type="text" readonly placeholder="Klik peta untuk mengambil titik..." class="flex-1 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-mono text-slate-600">
+                <button id="btnPickDest" type="button" class="px-3 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-white text-xs font-extrabold shrink-0 cursor-pointer">
+                  🎯 Klik Peta
+                </button>
+              </div>
+            </div>
+            <button id="btnAddDest" type="button" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow transition cursor-pointer">
+              + Tambah Titik Tujuan
+            </button>
+          </div>
+
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <p class="text-xs font-extrabold text-slate-700">Daftar Titik Tujuan (<span id="countDest">0</span>)</p>
+              <span class="text-[10px] text-slate-400">Pin hijau bisa digeser di peta</span>
+            </div>
+            <div id="listDest" class="space-y-2 max-h-72 overflow-y-auto pr-1"></div>
+          </div>
+        </div>
+
+        <!-- =============================================================== -->
+        <!-- SECTION C: PEMBUATAN RUTE                                       -->
+        <!-- =============================================================== -->
+        <div id="panelSecC" class="hidden space-y-4">
+          <div class="bg-slate-50 rounded-xl p-4 border border-slate-200 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs font-black uppercase tracking-wider text-[#073C64]">C. Buat / Edit Rute</h3>
+              <span id="draftRouteDist" class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900">0.00 km</span>
+            </div>
+
+            <div>
+              <label for="inRouteName" class="block text-xs font-bold text-slate-700 mb-1">1. Nama Rute (Muncul di Pilihan Dashboard):</label>
+              <input id="inRouteName" type="text" placeholder="Contoh: Dari Selatan (Alih Rute via Cik Di Tiro)" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs font-semibold text-slate-800 focus:outline-none focus:border-[#073C64]">
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div>
+                <label for="inRouteDestId" class="block text-xs font-bold text-slate-700 mb-1">2. Titik Tujuan Akhir:</label>
+                <select id="inRouteDestId" class="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs font-bold text-slate-800 bg-white"></select>
+              </div>
+              <div>
+                <label for="inRouteType" class="block text-xs font-bold text-slate-700 mb-1">3. Jenis Rute:</label>
+                <select id="inRouteType" class="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs font-bold text-slate-800 bg-white">
+                  <option value="alert">⚠️ Alih Rute (Hindari Macet)</option>
+                  <option value="normal">✅ Rute Normal (Kondusif)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-lg p-3 border border-slate-200 space-y-2">
+              <p class="text-[11px] text-slate-600 leading-snug">
+                <strong>4. Gambar Titik Rute di Peta:</strong> Klik peta mulai dari <strong>Titik Awal</strong> $\rightarrow$ titik belokan/jalan $\rightarrow$ lalu klik tombol <em>"Akhiri di Tujuan"</em> (atau klik langsung titik akhir di peta).
+              </p>
+              <div class="flex flex-wrap gap-1.5">
+                <button id="btnSnapToDest" type="button" class="px-2.5 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-[11px] font-bold cursor-pointer">
+                  🎯 Akhiri di Tujuan Terpilih
+                </button>
+                <button id="btnUndoRoutePt" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold cursor-pointer">
+                  ↩️ Undo Titik
+                </button>
+                <button id="btnClearRoutePts" type="button" class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-[11px] font-bold cursor-pointer">
+                  🗑️ Hapus Garis
+                </button>
+              </div>
+              <label class="flex items-center gap-2 text-[11px] font-semibold text-slate-700 cursor-pointer pt-1">
+                <input type="checkbox" id="inRouteAntiUTurn" class="rounded border-slate-300">
+                <span>Bebas Satu Arah & Anti U-Turn (Jalan Kampus)</span>
+              </label>
+              <div id="draftWaypointList" class="space-y-1 max-h-28 overflow-y-auto text-[11px]"></div>
+            </div>
+
+            <div>
+              <label for="inRouteNote" class="block text-xs font-bold text-slate-700 mb-1">Keterangan Rekomendasi (Opsional):</label>
+              <textarea id="inRouteNote" rows="2" placeholder="Penjelasan singkat rute untuk mahasiswa di Dashboard..." class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs text-slate-800"></textarea>
+            </div>
+
+            <div class="flex gap-2">
+              <button id="btnSaveRoute" type="button" class="flex-1 py-2.5 rounded-xl bg-[#073C64] hover:bg-[#094A7B] text-white text-xs font-extrabold shadow transition cursor-pointer">
+                + Tambah Rute
+              </button>
+              <button id="btnCancelEditRoute" type="button" class="hidden px-3 py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-bold cursor-pointer">
+                Batal Edit
+              </button>
+            </div>
+          </div>
+
+          <div class="space-y-2">
+            <p class="text-xs font-extrabold text-slate-700">Daftar Rute Tersimpan (<span id="countRoutes">0</span>)</p>
+            <div id="listRoutes" class="space-y-2 max-h-60 overflow-y-auto pr-1"></div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- RIGHT PANEL: LARGE INTERACTIVE EDITOR MAP -->
+      <div class="lg:col-span-7 bg-white rounded-2xl p-4 card-shadow border border-slate-200 flex flex-col">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-3 border-b border-slate-100">
+          <div id="editorMapBanner" class="text-xs font-extrabold text-[#073C64] bg-amber-50 border border-amber-300 px-3 py-1.5 rounded-lg">
+            📍 Mode A (Observasi): Klik peta untuk menentukan posisi titik observasi
+          </div>
+          <button id="btnEditorFocusUGM" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold cursor-pointer">
+            🎯 Fokus UGM
+          </button>
+        </div>
+        <div class="relative rounded-xl overflow-hidden border border-slate-200 shadow-inner" style="height: 580px;">
+          <div id="editorMap" class="w-full h-full z-10"></div>
+        </div>
+      </div>
+
+    </div>
+  </section>
 
   <!-- FOOTER -->
   <footer class="ugm-navy text-slate-300 py-5 mt-8 border-t-4 ugm-border-gold">
@@ -338,145 +527,11 @@
     </div>
   </footer>
 
-  <!-- MODAL: SETTING RUTE & TITIK OBSERVASI (Gaya Rekayasa Lalu Lintas) -->
-  <div id="routeSettingsModal" class="fixed inset-0 z-[2000] hidden bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4">
-    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-6xl h-[92vh] flex flex-col overflow-hidden border border-slate-200">
-      <!-- Modal Header -->
-      <div class="ugm-navy text-white px-5 py-3.5 flex items-center justify-between border-b-4 ugm-border-gold shrink-0">
-        <div>
-          <h3 class="text-base sm:text-lg font-black flex items-center gap-2">
-            <span>⚙️ Setting Rute & Titik Observasi (Rekayasa Lalu Lintas)</span>
-          </h3>
-          <p class="text-xs text-slate-200">Klik langsung di peta untuk menentukan posisi titik pantau kemacetan dan menggambar rute pengalihan.</p>
-        </div>
-        <button id="btnCloseRouteSettings" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 text-white font-bold text-lg flex items-center justify-center transition">✕</button>
-      </div>
-
-      <!-- Modal Body -->
-      <div class="flex-1 grid grid-cols-1 lg:grid-cols-12 overflow-hidden">
-        <!-- Left Controls Panel -->
-        <div class="lg:col-span-4 bg-slate-50 border-r border-slate-200 flex flex-col overflow-y-auto p-4 space-y-4">
-          <!-- Mode Tabs -->
-          <div class="grid grid-cols-2 gap-1.5 bg-slate-200/80 p-1 rounded-xl">
-            <button id="tabBtnRoutes" class="py-2 px-3 rounded-lg text-xs font-extrabold transition bg-[#073C64] text-white shadow">
-              🛣️ 1. Gambar Rute
-            </button>
-            <button id="tabBtnNodes" class="py-2 px-3 rounded-lg text-xs font-extrabold transition text-slate-600 hover:text-slate-900">
-              📍 2. Titik Observasi
-            </button>
-          </div>
-
-          <!-- TAB 1: ROUTE DRAWING PANEL -->
-          <div id="panelEditRoutes" class="space-y-3">
-            <div class="bg-white p-3.5 rounded-xl border border-slate-200 space-y-2.5">
-              <p class="text-[11px] font-black uppercase tracking-wider text-[#073C64]">Pilih Skenario Rute</p>
-              <div>
-                <label class="block text-[11px] font-bold text-slate-600 mb-1">Arah Kedatangan Mahasiswa:</label>
-                <select id="edOrigin" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-bold text-slate-800">
-                  <option value="selatan">Dari Selatan (Simpang Terban / Mirota)</option>
-                  <option value="timur">Dari Timur (Simpang Klebengan / Gejayan)</option>
-                  <option value="utara">Dari Utara (Jl. Kaliurang / Pogung)</option>
-                </select>
-              </div>
-              <div>
-                <label class="block text-[11px] font-bold text-slate-600 mb-1">Kondisi Kualitas Udara (ISPU):</label>
-                <select id="edMode" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-bold text-slate-800">
-                  <option value="alert">⚠️ Alih Rute (Saat Tidak Sehat / ISPU &gt; 100)</option>
-                  <option value="normal">✅ Rute Normal (Saat Kondusif / ISPU &le; 100)</option>
-                </select>
-              </div>
-              <div>
-                <label class="block text-[11px] font-bold text-slate-600 mb-1">Tujuan Klaster Fakultas:</label>
-                <select id="edDest" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-bold text-slate-800">
-                  <option value="fmipa">Klaster MIPA / Teknik / Biologi (Utara)</option>
-                  <option value="gsp">Balairung / GSP / Psikologi (Tengah)</option>
-                  <option value="lembah">Fapet / FTP / FEB / Wisdom Park (Lembah)</option>
-                </select>
-              </div>
-              <button id="btnApplyAllDest" class="w-full py-1.5 px-2.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-[#073C64] border border-blue-200 text-[11px] font-bold transition">
-                ✨ Samakan Rute Ini untuk Semua Tujuan (Arah & Kondisi Ini)
-              </button>
-            </div>
-
-            <!-- Drawing Tools -->
-            <div class="bg-white p-3.5 rounded-xl border border-slate-200 space-y-2.5">
-              <div class="flex items-center justify-between">
-                <p class="text-[11px] font-black uppercase tracking-wider text-[#073C64]">Titik Rute (Klik Peta)</p>
-                <span id="edRouteDist" class="text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900">0.00 km</span>
-              </div>
-              <p class="text-[11px] text-slate-500 leading-snug">
-                Klik di peta untuk menambah titik rute (1 = Awal, terakhir = Tujuan). <strong>Geser pin</strong> di peta untuk merapikan posisi di jalan.
-              </p>
-
-              <label class="flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer pt-1">
-                <input type="checkbox" id="edAntiUTurn" class="rounded border-slate-300 text-[#073C64]">
-                <span>Bebas Satu Arah & Anti U-Turn (Jalan Kampus)</span>
-              </label>
-
-              <div class="grid grid-cols-2 gap-2 pt-1">
-                <button id="btnUndoPt" class="py-1.5 px-2.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">↩️ Undo Titik</button>
-                <button id="btnClearPts" class="py-1.5 px-2.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold transition">🗑️ Kosongkan</button>
-              </div>
-
-              <!-- Waypoint List -->
-              <div id="edWaypointList" class="space-y-1.5 max-h-40 overflow-y-auto pt-1 text-xs"></div>
-
-              <!-- Custom Note -->
-              <div class="pt-1">
-                <label class="block text-[11px] font-bold text-slate-600 mb-1">Keterangan Rekomendasi (Opsional):</label>
-                <textarea id="edCustomNote" rows="2" placeholder="Contoh: Dari Simpang Terban terus ke timur lewat Jl. Cik Di Tiro menuju Bundaran UGM..." class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs text-slate-800"></textarea>
-              </div>
-            </div>
-          </div>
-
-          <!-- TAB 2: OBSERVATION NODES PANEL -->
-          <div id="panelEditNodes" class="hidden space-y-3">
-            <div class="bg-white p-3.5 rounded-xl border border-slate-200 space-y-2.5">
-              <p class="text-[11px] font-black uppercase tracking-wider text-[#073C64]">4 Titik Observasi Kemacetan</p>
-              <p class="text-[11px] text-slate-500 leading-snug">
-                Klik tombol <strong>"Pilih di Peta"</strong> lalu klik lokasi persimpangan pada peta, atau <strong>geser langsung pin merah</strong> di peta.
-              </p>
-              <div id="edNodeList" class="space-y-2 pt-1"></div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Right Interactive Editor Map -->
-        <div class="lg:col-span-8 relative bg-slate-200 min-h-[360px]">
-          <div id="editorMap" class="w-full h-full z-10"></div>
-          <div id="editorMapHint" class="absolute top-3 left-14 z-[400] bg-[#073C64]/90 text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow-lg border border-amber-400/40 pointer-events-none">
-            🖱️ Klik di peta untuk menambah titik rute
-          </div>
-        </div>
-      </div>
-
-      <!-- Modal Footer -->
-      <div class="bg-white px-5 py-3 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 shrink-0">
-        <div class="flex flex-wrap items-center gap-2">
-          <button id="btnCopyConfig" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
-            📋 Salin JSON Rute
-          </button>
-          <button id="btnImportConfig" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
-            📥 Import JSON
-          </button>
-          <button id="btnResetConfig" class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold transition">
-            🔄 Reset Default
-          </button>
-        </div>
-        <div class="flex items-center gap-2">
-          <button id="btnCancelRouteSettings" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
-            Batal
-          </button>
-          <button id="btnSaveRouteSettings" class="px-5 py-2 rounded-xl bg-[#073C64] hover:bg-[#094A7B] text-white text-xs font-extrabold shadow-md transition flex items-center gap-1.5">
-            <span>💾 Simpan & Terapkan ke Dashboard</span>
-          </button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- DATA & LOGIC ENGINE -->
+  <!-- ===================================================================== -->
+  <!-- JAVASCRIPT ENGINE                                                     -->
+  <!-- ===================================================================== -->
   <script>
+    // 1. DATASET LAPANGAN GAMAFLOW (20 BARIS: 4 LOKASI x 5 SLOT WAKTU)
     const gamaflowData = [
       { no: 1, lokasi: "Simpang Klebengan", slot: "Pagi Pergi Kantor", jam: "07.00–07.15", motor: 195, mobil: 45, total: 240, idle: 3.8, kondisi: "Padat (terlewat 1 siklus lampu hijau)", co2: 28.64, ispu: 153.60, kategori: "TIDAK SEHAT (Kuning)", pohon: 49.4, v_arus: 17.68, rho: 0.96, antrean: 76.8, rekomendasi: "Alihkan ke Gerbang Lembah / Jl. Kaliurang", kerugian: 430293, risiko: 52.7 },
       { no: 2, lokasi: "Simpang Klebengan", slot: "Pagi Menjelang Siang", jam: "09.30–09.45", motor: 95, mobil: 22, total: 117, idle: 1.8, kondisi: "Lancar (1 siklus normal)", co2: 9.16, ispu: 62.93, kategori: "SEDANG (Biru)", pohon: 15.8, v_arus: 35.59, rho: 0.446, antrean: 2.6, rekomendasi: "Rute Optimal (Lancar)", kerugian: 99432, risiko: 31.5 },
@@ -503,66 +558,96 @@
       { no: 20, lokasi: "Simpang Terban / Mirota", slot: "Sore Pulang Kerja", jam: "16.45–17.00", motor: 280, mobil: 90, total: 370, idle: 4.8, kondisi: "Sangat padat (terlewat 1–2 siklus)", co2: 56.95, ispu: 285.48, kategori: "SANGAT TIDAK SEHAT (Merah)", pohon: 98.2, v_arus: 3.60, rho: 0.96, antrean: 76.8, rekomendasi: "Alihkan ke Gerbang Lembah / Jl. Kaliurang", kerugian: 898032, risiko: 67.9 }
     ];
 
-    // =========================================================================
-    // KONFIGURASI RUTE & TITIK OBSERVASI (Bisa diatur via Menu "Setting Rute")
-    // =========================================================================
-    const ROUTE_STORAGE_KEY = "gamaflow_route_config_v1";
+    // 2. DATA STATE SETTING RUTE (A. OBSERVASI, B. TUJUAN, C. RUTE)
+    const STORAGE_KEY_V2 = "gamaflow_routing_v2";
 
-    const DEFAULT_ROUTE_CONFIG = {
-      nodes: {
-        "Simpang Terban / Mirota": [-7.77602253353214, 110.37434095302275],
-        "Bundaran UGM": [-7.776223975662948, 110.37603390584496],
-        "Gerbang Lembah UGM": [-7.77450, 110.38240],
-        "Simpang Klebengan": [-7.76680, 110.38580]
-      },
-      routes: {
-        selatan_alert_fmipa:  { waypoints: [[-7.782937765531177, 110.37234186101128], [-7.776223975662948, 110.37603390584496]], antiUTurn: false, customNote: "" },
-        selatan_alert_gsp:    { waypoints: [[-7.782937765531177, 110.37234186101128], [-7.776223975662948, 110.37603390584496]], antiUTurn: false, customNote: "" },
-        selatan_alert_lembah: { waypoints: [[-7.782937765531177, 110.37234186101128], [-7.776223975662948, 110.37603390584496]], antiUTurn: false, customNote: "" },
-        selatan_normal_fmipa: { waypoints: [[-7.782937765531177, 110.37234186101128], [-7.77602253353214, 110.37434095302275], [-7.776223975662948, 110.37603390584496]], antiUTurn: false, customNote: "" },
-        selatan_normal_gsp:   { waypoints: [[-7.782937765531177, 110.37234186101128], [-7.77602253353214, 110.37434095302275], [-7.776223975662948, 110.37603390584496]], antiUTurn: false, customNote: "" },
-        selatan_normal_lembah:{ waypoints: [[-7.782937765531177, 110.37234186101128], [-7.77602253353214, 110.37434095302275], [-7.776223975662948, 110.37603390584496]], antiUTurn: false, customNote: "" },
-        timur_alert_fmipa:    { waypoints: [[-7.76680, 110.38580], [-7.77450, 110.38240], [-7.76708, 110.37565]], antiUTurn: false, customNote: "" },
-        timur_alert_gsp:      { waypoints: [[-7.76680, 110.38580], [-7.77450, 110.38240], [-7.77022, 110.37796]], antiUTurn: false, customNote: "" },
-        timur_alert_lembah:   { waypoints: [[-7.76680, 110.38580], [-7.77450, 110.38240], [-7.77039, 110.38238]], antiUTurn: false, customNote: "" },
-        timur_normal_fmipa:   { waypoints: [[-7.76680, 110.38580], [-7.76708, 110.37565]], antiUTurn: false, customNote: "" },
-        timur_normal_gsp:     { waypoints: [[-7.76680, 110.38580], [-7.77022, 110.37796]], antiUTurn: false, customNote: "" },
-        timur_normal_lembah:  { waypoints: [[-7.76680, 110.38580], [-7.77039, 110.38238]], antiUTurn: false, customNote: "" },
-        utara_alert_fmipa:    { waypoints: [[-7.76180, 110.37660], [-7.76708, 110.37565]], antiUTurn: false, customNote: "" },
-        utara_alert_gsp:      { waypoints: [[-7.76180, 110.37660], [-7.77022, 110.37796]], antiUTurn: false, customNote: "" },
-        utara_alert_lembah:   { waypoints: [[-7.76180, 110.37660], [-7.77039, 110.38238]], antiUTurn: false, customNote: "" },
-        utara_normal_fmipa:   { waypoints: [[-7.76180, 110.37660], [-7.76708, 110.37565]], antiUTurn: false, customNote: "" },
-        utara_normal_gsp:     { waypoints: [[-7.76180, 110.37660], [-7.77022, 110.37796]], antiUTurn: false, customNote: "" },
-        utara_normal_lembah:  { waypoints: [[-7.76180, 110.37660], [-7.77039, 110.38238]], antiUTurn: false, customNote: "" }
-      }
+    const DEFAULT_STATE = {
+      observations: [
+        { id: "obs_mirota", name: "Simpang Terban / Mirota", coord: [-7.776023, 110.374341] },
+        { id: "obs_bundaran", name: "Bundaran UGM", coord: [-7.776224, 110.376034] },
+        { id: "obs_lembah", name: "Gerbang Lembah UGM", coord: [-7.774500, 110.382400] },
+        { id: "obs_klebengan", name: "Simpang Klebengan", coord: [-7.766800, 110.385800] }
+      ],
+      destinations: [
+        { id: "dest_bundaran", name: "Bundaran UGM", coord: [-7.776224, 110.376034] },
+        { id: "dest_fmipa", name: "Klaster MIPA / Teknik / Biologi", coord: [-7.767080, 110.375650] },
+        { id: "dest_gsp", name: "Balairung / GSP / Psikologi", coord: [-7.770220, 110.377960] },
+        { id: "dest_lembah", name: "Wisdom Park / Klaster Lembah", coord: [-7.770390, 110.382380] }
+      ],
+      routes: [
+        {
+          id: "rt_selatan_alih",
+          name: "Dari Selatan (Alih Rute: Terban → Cik Di Tiro → Bundaran UGM)",
+          destId: "dest_bundaran",
+          type: "alert",
+          antiUTurn: false,
+          waypoints: [
+            [-7.782938, 110.372342],
+            [-7.776224, 110.376034]
+          ],
+          note: "Menghindari Simpang Mirota saat ISPU > 100. Dari Simpang Terban lurus ke timur (Jl. Jend. Sudirman), lalu belok kiri masuk Jl. Cik Di Tiro menuju Bundaran UGM."
+        },
+        {
+          id: "rt_selatan_normal",
+          name: "Dari Selatan (Normal: Terban → Simpang Mirota → Bundaran UGM)",
+          destId: "dest_bundaran",
+          type: "normal",
+          antiUTurn: false,
+          waypoints: [
+            [-7.782938, 110.372342],
+            [-7.776023, 110.374341],
+            [-7.776224, 110.376034]
+          ],
+          note: "Digunakan saat Simpang Mirota lancar / kategori Sedang (ISPU ≤ 100)."
+        },
+        {
+          id: "rt_timur_lembah",
+          name: "Dari Timur (Alih Rute: Klebengan → Gerbang Lembah → GSP)",
+          destId: "dest_gsp",
+          type: "alert",
+          antiUTurn: false,
+          waypoints: [
+            [-7.766800, 110.385800],
+            [-7.774500, 110.382400],
+            [-7.770220, 110.377960]
+          ],
+          note: "Menghindari kepadatan Simpang Klebengan dengan menyusuri koridor Gerbang Lembah UGM."
+        },
+        {
+          id: "rt_utara_fmipa",
+          name: "Dari Utara (Jl. Kaliurang / Pogung → FMIPA / Teknik)",
+          destId: "dest_fmipa",
+          type: "normal",
+          antiUTurn: false,
+          waypoints: [
+            [-7.761800, 110.376600],
+            [-7.767080, 110.375650]
+          ],
+          note: "Akses langsung mahasiswa dari arah utara menuju Klaster MIPA/Teknik tanpa membebani Bundaran UGM."
+        }
+      ]
     };
 
-    function cloneConfig(obj) {
-      return JSON.parse(JSON.stringify(obj));
-    }
+    function cloneObj(o) { return JSON.parse(JSON.stringify(o)); }
 
-    function loadRouteConfig() {
+    function loadAppState() {
       try {
-        const raw = localStorage.getItem(ROUTE_STORAGE_KEY);
-        if (!raw) return cloneConfig(DEFAULT_ROUTE_CONFIG);
+        const raw = localStorage.getItem(STORAGE_KEY_V2);
+        if (!raw) return cloneObj(DEFAULT_STATE);
         const parsed = JSON.parse(raw);
-        return {
-          nodes: Object.assign({}, cloneConfig(DEFAULT_ROUTE_CONFIG.nodes), parsed.nodes || {}),
-          routes: Object.assign({}, cloneConfig(DEFAULT_ROUTE_CONFIG.routes), parsed.routes || {})
-        };
-      } catch (e) {
-        return cloneConfig(DEFAULT_ROUTE_CONFIG);
-      }
+        if (Array.isArray(parsed.observations) && Array.isArray(parsed.destinations) && Array.isArray(parsed.routes)) {
+          return parsed;
+        }
+      } catch (e) {}
+      return cloneObj(DEFAULT_STATE);
     }
 
-    let routeConfig = loadRouteConfig();
-    let nodeCoordinates = routeConfig.nodes;
+    function saveAppState() {
+      try { localStorage.setItem(STORAGE_KEY_V2, JSON.stringify(appState)); } catch (e) {}
+    }
 
-    // Cache & race-guard for OSRM road-snapped routing
-    const osrmRouteCache = {};
-    let routeRequestSeq = 0;
+    let appState = loadAppState();
 
-    // PermenLHK P.14/2020 Complete Categorization
     function getIspuStyle(ispu) {
       if (ispu <= 50) return { label: "BAIK (Hijau)", bg: "bg-emerald-50", text: "text-emerald-700", border: "border-emerald-200", hex: "#10B981" };
       if (ispu <= 100) return { label: "SEDANG (Biru)", bg: "bg-sky-50", text: "text-sky-700", border: "border-sky-200", hex: "#0284C7" };
@@ -571,78 +656,127 @@
       return { label: "BERBAHAYA (Hitam)", bg: "bg-stone-100", text: "text-stone-900", border: "border-stone-400", hex: "#1C1917" };
     }
 
-    let trafficChartInstance = null;
-    let ispuChartInstance = null;
-    let mapInstance = null;
-    let mapMarkersGroup = null;
-    let mapRouteGroup = null;
+    // 3. OSRM ROAD-SNAPPED ROUTING HELPER
+    const osrmCache = {};
+    async function fetchOsrmRoute(waypoints, antiUTurn = false) {
+      if (!waypoints || waypoints.length < 2) return { coords: waypoints || [], dist: 0 };
+      const profile = antiUTurn ? "foot" : "driving";
+      const key = profile + "|" + waypoints.map(c => c[0].toFixed(5) + "," + c[1].toFixed(5)).join("|");
+      if (osrmCache[key]) return osrmCache[key];
 
-    // 1. INITIALIZE LEAFLET MAP WITH REAL STREETS OF UGM
-    function initLeafletMap() {
-      const ugmCenter = [-7.7718, 110.3788];
-      mapInstance = L.map('campusMap', {
-        center: ugmCenter,
-        zoom: 15,
-        zoomControl: true,
-        scrollWheelZoom: true
-      });
-
-      // Basemap Layers (Gratis tanpa API Key: OpenStreetMap & Esri)
-      const osmLayer = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        maxZoom: 19,
-        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-      });
-
-      const esriStreetLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
-        maxZoom: 19,
-        attribution: 'Tiles &copy; Esri &mdash; OpenStreetMap'
-      });
-
-      const esriSatLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
-        maxZoom: 19,
-        attribution: 'Tiles &copy; Esri'
-      });
-
-      // Default to OpenStreetMap (paling akurat menampilkan jalan & gedung kampus UGM)
-      osmLayer.addTo(mapInstance);
-
-      // Layer switcher di pojok kanan atas peta
-      L.control.layers({
-        "🗺️ OpenStreetMap": osmLayer,
-        "🛣️ Esri Street": esriStreetLayer,
-        "🛰️ Satelit UGM": esriSatLayer
-      }, null, { position: 'topright' }).addTo(mapInstance);
-
-      // Kawasan Inti Kampus UGM (Green Mobility Campus Polygon)
-      const campusPerimeter = [
-        [-7.7655, 110.3742],
-        [-7.7655, 110.3835],
-        [-7.7735, 110.3855],
-        [-7.7758, 110.3812],
-        [-7.7762, 110.3770],
-        [-7.7715, 110.3742]
-      ];
-      const campusPoly = L.polygon(campusPerimeter, {
-        color: '#10B981',
-        fillColor: '#10B981',
-        fillOpacity: 0.12,
-        weight: 2,
-        dashArray: '6, 6'
-      }).addTo(mapInstance);
-      campusPoly.bindTooltip("🌱 Kawasan Inti Kampus UGM (Zona Hijau Rendah Emisi)", { sticky: true });
-
-      mapMarkersGroup = L.layerGroup().addTo(mapInstance);
-      mapRouteGroup = L.layerGroup().addTo(mapInstance);
-
-      document.getElementById("btnResetMapView").addEventListener("click", () => {
-        mapInstance.flyTo(ugmCenter, 15, { duration: 1 });
-      });
-
-      // Trigger map resize fix
-      setTimeout(() => { mapInstance.invalidateSize(); }, 300);
+      try {
+        const coordStr = waypoints.map(c => `${c[1]},${c[0]}`).join(";");
+        const url = `https://router.project-osrm.org/route/v1/${profile}/${coordStr}?overview=full&geometries=geojson`;
+        const res = await fetch(url);
+        if (res.ok) {
+          const data = await res.json();
+          if (data.code === "Ok" && data.routes && data.routes[0]) {
+            const out = {
+              coords: data.routes[0].geometry.coordinates.map(([lng, lat]) => [lat, lng]),
+              dist: data.routes[0].distance || 0
+            };
+            osrmCache[key] = out;
+            return out;
+          }
+        }
+      } catch (err) {
+        console.warn("OSRM fallback:", err);
+      }
+      return { coords: waypoints, dist: 0 };
     }
 
-    // 2. 24-HOUR ISPU TREND LINE CHART
+    // 4. TOP-LEVEL TAB SWITCHER (DASHBOARD <-> SETTING RUTE)
+    let activeMainTab = "dashboard";
+
+    function switchMainTab(tab) {
+      activeMainTab = tab;
+      const viewDash = document.getElementById("viewDashboard");
+      const viewSet = document.getElementById("viewSettingRute");
+      const btnDash = document.getElementById("navTabDashboard");
+      const btnSet = document.getElementById("navTabSetting");
+      const slotBox = document.getElementById("navSlotBox");
+
+      if (tab === "dashboard") {
+        viewDash.classList.remove("hidden");
+        viewSet.classList.add("hidden");
+        slotBox.classList.remove("hidden");
+        btnDash.className = "px-4 py-2 rounded-lg text-xs font-extrabold transition flex items-center gap-1.5 bg-amber-400 text-[#073C64] shadow cursor-pointer";
+        btnSet.className = "px-4 py-2 rounded-lg text-xs font-extrabold transition flex items-center gap-1.5 text-slate-200 hover:text-white cursor-pointer";
+        setTimeout(() => {
+          if (dashMap) dashMap.invalidateSize();
+          syncDashboardRouteSelectors();
+          updateDashboard();
+        }, 80);
+      } else {
+        viewDash.classList.add("hidden");
+        viewSet.classList.remove("hidden");
+        slotBox.classList.add("hidden");
+        btnSet.className = "px-4 py-2 rounded-lg text-xs font-extrabold transition flex items-center gap-1.5 bg-amber-400 text-[#073C64] shadow cursor-pointer";
+        btnDash.className = "px-4 py-2 rounded-lg text-xs font-extrabold transition flex items-center gap-1.5 text-slate-200 hover:text-white cursor-pointer";
+        initEditorMapOnce();
+        setTimeout(() => {
+          if (editorMap) editorMap.invalidateSize();
+          renderSettingWorkspace();
+        }, 100);
+      }
+    }
+
+    // =========================================================================
+    // 5. DASHBOARD MAP, CHARTS & DATA ENGINE
+    // =========================================================================
+    let dashMap = null;
+    let dashObsLayer = null;
+    let dashDestLayer = null;
+    let dashRouteLayer = null;
+    let dashRouteReqSeq = 0;
+    let trafficChartInstance = null;
+    let ispuChartInstance = null;
+
+    function createBaseLayers() {
+      const osm = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        maxZoom: 19,
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+      });
+      const esriStreet = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}", {
+        maxZoom: 19,
+        attribution: "Tiles &copy; Esri"
+      });
+      const esriSat = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", {
+        maxZoom: 19,
+        attribution: "Tiles &copy; Esri"
+      });
+      return { osm, esriStreet, esriSat };
+    }
+
+    function initDashboardMap() {
+      const ugmCenter = [-7.7725, 110.3785];
+      dashMap = L.map("campusMap", { center: ugmCenter, zoom: 15 });
+      const layers = createBaseLayers();
+      layers.osm.addTo(dashMap);
+      L.control.layers({
+        "🗺️ OpenStreetMap": layers.osm,
+        "🛣️ Esri Street": layers.esriStreet,
+        "🛰️ Satelit UGM": layers.esriSat
+      }, null, { position: "topright" }).addTo(dashMap);
+
+      const campusPerimeter = [
+        [-7.7655, 110.3742], [-7.7655, 110.3835], [-7.7735, 110.3855],
+        [-7.7758, 110.3812], [-7.7762, 110.3770], [-7.7715, 110.3742]
+      ];
+      L.polygon(campusPerimeter, {
+        color: "#10B981", fillColor: "#10B981", fillOpacity: 0.10, weight: 2, dashArray: "6, 6"
+      }).bindTooltip("🌱 Kawasan Inti Kampus UGM", { sticky: true }).addTo(dashMap);
+
+      dashObsLayer = L.layerGroup().addTo(dashMap);
+      dashDestLayer = L.layerGroup().addTo(dashMap);
+      dashRouteLayer = L.layerGroup().addTo(dashMap);
+
+      document.getElementById("btnResetMapView").addEventListener("click", () => {
+        dashMap.flyTo(ugmCenter, 15, { duration: 0.8 });
+      });
+      setTimeout(() => dashMap.invalidateSize(), 250);
+    }
+
     function initIspuTrendChart() {
       const slots = ["Pagi Pergi Kantor", "Pagi Menjelang Siang", "Siang Jam Istirahat", "Siang Menjelang Sore", "Sore Pulang Kerja"];
       const shortLabels = ["07.00 (Pagi)", "09.30 (Pra-Siang)", "12.15 (Istirahat)", "14.30 (Sore Awal)", "16.45 (Pulang)"];
@@ -652,163 +786,148 @@
         { name: "Bundaran UGM", color: "#073C64" },
         { name: "Gerbang Lembah UGM", color: "#10B981" }
       ];
-
       const datasets = locations.map(loc => ({
         label: loc.name,
         data: slots.map(s => gamaflowData.find(d => d.lokasi === loc.name && d.slot === s).ispu),
-        borderColor: loc.color,
-        backgroundColor: loc.color + "18",
-        borderWidth: 2.5,
-        tension: 0.35,
-        pointRadius: 4,
-        pointHoverRadius: 6
+        borderColor: loc.color, backgroundColor: loc.color + "18",
+        borderWidth: 2.5, tension: 0.35, pointRadius: 4
       }));
-
-      // Threshold ISPU = 100
       datasets.push({
         label: "Batas ISPU = 100 (Batas Sehat)",
         data: [100, 100, 100, 100, 100],
-        borderColor: "#DC2626",
-        borderDash: [6, 6],
-        borderWidth: 2,
-        pointRadius: 0,
-        fill: false
+        borderColor: "#DC2626", borderDash: [6, 6], borderWidth: 2, pointRadius: 0, fill: false
       });
 
-      const ctx = document.getElementById("ispuChart").getContext("2d");
-      ispuChartInstance = new Chart(ctx, {
+      ispuChartInstance = new Chart(document.getElementById("ispuChart").getContext("2d"), {
         type: "line",
         data: { labels: shortLabels, datasets },
         options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: { legend: { position: "bottom", labels: { boxWidth: 12, font: { size: 11, family: 'Plus Jakarta Sans' } } } },
-          scales: {
-            y: { beginAtZero: true, title: { display: true, text: "Nilai ISPU CO", font: { size: 11, weight: "bold" } } }
-          }
+          responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { position: "bottom", labels: { boxWidth: 12, font: { size: 11 } } } },
+          scales: { y: { beginAtZero: true, title: { display: true, text: "Nilai ISPU CO", font: { size: 11, weight: "bold" } } } }
         }
       });
     }
 
-    // 3. MAIN DASHBOARD UPDATE FUNCTION
+    function syncDashboardRouteSelectors() {
+      const destSel = document.getElementById("dashboardDestFilter");
+      const prevDest = destSel.value || "ALL";
+      destSel.innerHTML = `<option value="ALL">Semua Titik Tujuan (${appState.destinations.length})</option>` +
+        appState.destinations.map(d => `<option value="${d.id}">${d.name}</option>`).join("");
+      if ([...destSel.options].some(o => o.value === prevDest)) destSel.value = prevDest;
+
+      const routeSel = document.getElementById("dashboardRouteSelector");
+      const prevRoute = routeSel.value;
+      const filterDest = destSel.value;
+      const filteredRoutes = filterDest === "ALL"
+        ? appState.routes
+        : appState.routes.filter(r => r.destId === filterDest);
+
+      if (!filteredRoutes.length) {
+        routeSel.innerHTML = `<option value="">-- Belum ada rute untuk tujuan ini (buat di Setting Rute) --</option>`;
+      } else {
+        routeSel.innerHTML = filteredRoutes.map(r => {
+          const badge = r.type === "alert" ? "⚠️ " : "✅ ";
+          return `<option value="${r.id}">${badge}${r.name}</option>`;
+        }).join("");
+        if ([...routeSel.options].some(o => o.value === prevRoute)) routeSel.value = prevRoute;
+      }
+    }
+
     function updateDashboard() {
       const selectedSlot = document.getElementById("slotSelector").value;
       const slotRows = gamaflowData.filter(d => d.slot === selectedSlot);
 
-      // A. Update Hero Banner KPI Stats
+      // Hero KPIs
       document.getElementById("activeSlotTag").textContent = `Slot Aktif: ${slotRows[0].jam} WIB (${selectedSlot})`;
-      const totalVehicles = slotRows.reduce((acc, cur) => acc + cur.total, 0);
-      const avgIspu = (slotRows.reduce((acc, cur) => acc + cur.ispu, 0) / slotRows.length).toFixed(1);
-      const totalCo2 = slotRows.reduce((acc, cur) => acc + cur.co2, 0).toFixed(1);
-      
+      const totalVehicles = slotRows.reduce((a, c) => a + c.total, 0);
+      const avgIspu = (slotRows.reduce((a, c) => a + c.ispu, 0) / slotRows.length).toFixed(1);
+      const totalCo2 = slotRows.reduce((a, c) => a + c.co2, 0).toFixed(1);
       document.getElementById("heroTotalVehicles").textContent = `${totalVehicles.toLocaleString("id-ID")} unit`;
-      document.getElementById("heroAvgIspu").textContent = `${avgIspu} (${avgIspu > 100 ? 'Tidak Sehat' : 'Sedang'})`;
+      document.getElementById("heroAvgIspu").textContent = `${avgIspu} (${avgIspu > 100 ? "Tidak Sehat" : "Sedang"})`;
       document.getElementById("heroTotalCo2").textContent = `${totalCo2} kg`;
 
-      // B. Render Corridor Cards (NEW ORB BACKGROUND DESIGN, NO TOP STRIP)
-      const cardsContainer = document.getElementById("corridorCards");
-      cardsContainer.innerHTML = slotRows.map(row => {
+      // Corridor Cards (Orb Style)
+      document.getElementById("corridorCards").innerHTML = slotRows.map(row => {
         const st = getIspuStyle(row.ispu);
         const needReroute = row.ispu > 100;
         return `
           <div class="relative overflow-hidden bg-white rounded-2xl p-5 card-shadow border border-slate-200/90 flex flex-col justify-between transition-all duration-300 hover:-translate-y-1 hover:shadow-xl group">
-            
-            <!-- Glowing Background Orb at Top-Right Corner -->
-            <div class="absolute -top-10 -right-10 w-36 h-36 rounded-full blur-2xl pointer-events-none opacity-30 group-hover:opacity-45 transition-opacity duration-500" 
-                 style="background: radial-gradient(circle, ${st.hex} 0%, transparent 70%);"></div>
-            
-            <!-- Subtle glowing status badge on orb -->
+            <div class="absolute -top-10 -right-10 w-36 h-36 rounded-full blur-2xl pointer-events-none opacity-30 group-hover:opacity-45 transition-opacity duration-500" style="background: radial-gradient(circle, ${st.hex} 0%, transparent 70%);"></div>
             <div class="absolute top-4 right-4 flex items-center gap-1.5 bg-white/90 backdrop-blur-md px-2.5 py-1 rounded-full border border-slate-100 shadow-sm">
               <span class="w-2.5 h-2.5 rounded-full pulse-dot" style="background-color: ${st.hex};"></span>
-              <span class="text-[10px] font-black uppercase tracking-wider" style="color: ${st.hex};">${st.label.split(' ')[0]}</span>
+              <span class="text-[10px] font-black uppercase tracking-wider" style="color: ${st.hex};">${st.label.split(" ")[0]}</span>
             </div>
-
             <div class="relative z-10">
               <div class="pr-20">
                 <h4 class="font-black text-base text-slate-900 tracking-tight">${row.lokasi}</h4>
                 <p class="text-[11px] text-slate-500 mt-0.5 line-clamp-1">${row.kondisi}</p>
               </div>
-
-              <!-- Main ISPU Index Pill -->
               <div class="mt-3.5 inline-flex items-center gap-2 px-3 py-1.5 rounded-xl ${st.bg} ${st.text} border ${st.border}">
                 <span class="text-xs font-black tracking-wide">ISPU ${row.ispu.toFixed(1)}</span>
                 <span class="text-[10px] font-semibold opacity-80">• ${row.kategori}</span>
               </div>
-
-              <!-- 3-Column Metrics Grid -->
               <div class="grid grid-cols-3 gap-2 my-4 bg-slate-50/90 p-3 rounded-xl text-center border border-slate-100">
                 <div>
-                  <p class="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Kendaraan</p>
+                  <p class="text-[10px] text-slate-400 font-bold uppercase">Kendaraan</p>
                   <p class="text-base font-black ugm-navy-text mt-0.5">${row.total}</p>
-                  <p class="text-[9px] text-slate-400 font-medium">${row.motor}M / ${row.mobil}C</p>
+                  <p class="text-[9px] text-slate-400">${row.motor}M / ${row.mobil}C</p>
                 </div>
                 <div>
-                  <p class="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Kecepatan</p>
+                  <p class="text-[10px] text-slate-400 font-bold uppercase">Kecepatan</p>
                   <p class="text-base font-black text-slate-800 mt-0.5">${row.v_arus}</p>
-                  <p class="text-[9px] text-slate-400 font-medium">km/jam</p>
+                  <p class="text-[9px] text-slate-400">km/jam</p>
                 </div>
                 <div>
-                  <p class="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Antrean</p>
+                  <p class="text-[10px] text-slate-400 font-bold uppercase">Antrean</p>
                   <p class="text-base font-black text-slate-800 mt-0.5">${row.antrean}</p>
-                  <p class="text-[9px] text-slate-400 font-medium">meter (M/M/1)</p>
+                  <p class="text-[9px] text-slate-400">meter</p>
                 </div>
               </div>
             </div>
-
-            <!-- Card Bottom Action -->
             <div class="relative z-10 pt-3 border-t border-slate-100 flex items-center justify-between text-[11px]">
               <div class="text-slate-600">
                 <span>Emisi: <strong>${row.co2} kg CO₂</strong></span>
                 <span class="block text-[10px] text-emerald-700 font-medium">🌳 ${row.pohon} Trembesi</span>
               </div>
-              <span class="px-2.5 py-1 rounded-lg text-xs font-bold ${needReroute ? 'bg-rose-50 text-rose-700 border border-rose-200' : 'bg-emerald-50 text-emerald-700 border border-emerald-200'}">
-                ${needReroute ? '⚠️ Alihkan Rute' : '✅ Rute Optimal'}
+              <span class="px-2.5 py-1 rounded-lg text-xs font-bold ${needReroute ? "bg-rose-50 text-rose-700 border border-rose-200" : "bg-emerald-50 text-emerald-700 border border-emerald-200"}">
+                ${needReroute ? "⚠️ Alihkan Rute" : "✅ Rute Optimal"}
               </span>
             </div>
           </div>
         `;
       }).join("");
 
-      // C. Best Route Identification
+      // Best Route Badge
       const bestCorridor = [...slotRows].sort((a, b) => a.ispu - b.ispu)[0];
       const bestStyle = getIspuStyle(bestCorridor.ispu);
       document.getElementById("bestRouteBadge").textContent = bestCorridor.lokasi;
       document.getElementById("bestRouteIspu").textContent = `ISPU CO: ${bestCorridor.ispu.toFixed(2)} (${bestStyle.label})`;
 
-      // D. Update Leaflet Map Markers & Dispersion Circles
-      if (mapInstance && mapMarkersGroup) {
-        mapMarkersGroup.clearLayers();
-        slotRows.forEach(row => {
-          const coords = nodeCoordinates[row.lokasi];
-          const st = getIspuStyle(row.ispu);
+      // Render Observation Points & Destination Points on Dashboard Map
+      if (dashMap && dashObsLayer && dashDestLayer) {
+        dashObsLayer.clearLayers();
+        dashDestLayer.clearLayers();
 
-          // Dispersion radius circle (radius proportional to vehicle volume)
-          const dispersionRadius = Math.max(50, Math.min(140, row.total * 0.35));
-          const dispersionCircle = L.circle(coords, {
-            color: st.hex,
-            fillColor: st.hex,
-            fillOpacity: 0.22,
-            radius: dispersionRadius,
-            weight: 2
-          }).addTo(mapMarkersGroup);
+        appState.observations.forEach(obs => {
+          const row = slotRows.find(r => r.lokasi.toLowerCase() === obs.name.toLowerCase());
+          const ispuVal = row ? row.ispu : 120;
+          const st = row ? getIspuStyle(row.ispu) : { label: "OBSERVASI", bg: "bg-rose-50", text: "text-rose-800", hex: "#E11D48" };
+          const radius = row ? Math.max(45, Math.min(130, row.total * 0.32)) : 65;
 
-          // Custom Marker Icon with pulsing dot
-          const customIcon = L.divIcon({
-            className: 'custom-map-icon',
-            html: `
-              <div class="map-pulse-marker" style="background-color: ${st.hex}; width: 28px; height: 28px;">
-                ${row.ispu.toFixed(0)}
-              </div>
-            `,
-            iconSize: [28, 28],
-            iconAnchor: [14, 14]
+          L.circle(obs.coord, {
+            color: st.hex, fillColor: st.hex, fillOpacity: 0.22, radius, weight: 2
+          }).addTo(dashObsLayer);
+
+          const icon = L.divIcon({
+            className: "dash-obs-icon",
+            html: `<div class="map-pulse-marker" style="background-color:${st.hex};width:30px;height:30px;">${row ? row.ispu.toFixed(0) : "📍"}</div>`,
+            iconSize: [30, 30], iconAnchor: [15, 15]
           });
-
-          const marker = L.marker(coords, { icon: customIcon }).addTo(mapMarkersGroup);
-          marker.bindPopup(`
+          const popupHtml = row ? `
             <div class="space-y-1">
               <div class="flex items-center justify-between gap-2 border-b pb-1">
-                <strong class="text-sm font-bold ugm-navy-text">${row.lokasi}</strong>
+                <strong class="text-sm font-bold ugm-navy-text">${obs.name}</strong>
                 <span class="text-[10px] font-bold px-1.5 py-0.5 rounded ${st.bg} ${st.text}">ISPU ${row.ispu.toFixed(1)}</span>
               </div>
               <p class="text-xs text-slate-600">${row.kondisi}</p>
@@ -817,18 +936,43 @@
                 <div><strong>${row.v_arus}</strong><br><span class="text-[9px] text-slate-400">km/jam</span></div>
                 <div><strong>${row.antrean}m</strong><br><span class="text-[9px] text-slate-400">Antrean</span></div>
               </div>
-              <p class="text-[10px] text-slate-500">Emisi: <strong>${row.co2} kg CO₂</strong> • Kerugian: Rp ${row.kerugian.toLocaleString("id-ID")}</p>
             </div>
-          `);
+          ` : `<div class="text-xs"><strong class="ugm-navy-text">📍 ${obs.name}</strong><br><span class="text-slate-500">Titik Observasi Custom</span></div>`;
+          L.marker(obs.coord, { icon }).bindPopup(popupHtml).bindTooltip(obs.name, { direction: "top" }).addTo(dashObsLayer);
+        });
+
+        appState.destinations.forEach(dest => {
+          const icon = L.divIcon({
+            className: "dash-dest-dot",
+            html: `<div class="w-4 h-4 rounded-full bg-emerald-600 border-2 border-white shadow-md"></div>`,
+            iconSize: [16, 16], iconAnchor: [8, 8]
+          });
+          L.marker(dest.coord, { icon }).bindTooltip(`🎯 Tujuan: ${dest.name}`, { direction: "top" }).addTo(dashDestLayer);
         });
       }
 
-      // E. Update Student Route Advisor & Map Routing Polyline
-      updateRouteAdvisor(slotRows);
+      // Dynamic Graph Weight Matrix
+      const klebengan = slotRows.find(d => d.lokasi === "Simpang Klebengan");
+      const bundaran = slotRows.find(d => d.lokasi === "Bundaran UGM");
+      const lembah = slotRows.find(d => d.lokasi === "Gerbang Lembah UGM");
+      const terban = slotRows.find(d => d.lokasi === "Simpang Terban / Mirota");
+      document.getElementById("matrixSlotIndicator").textContent = slotRows[0].jam + " WIB";
+      const tTB = ((0.7 / Math.max(terban.v_arus, 3)) * 60 + (terban.antrean > 50 ? 2.5 : 0.5)).toFixed(1);
+      const tTL = ((1.3 / Math.max(lembah.v_arus, 15)) * 60 + 0.8).toFixed(1);
+      const tJK = ((0.8 / Math.max(klebengan.v_arus, 5)) * 60 + (klebengan.antrean > 50 ? 2.0 : 0.5)).toFixed(1);
+      const tBL = ((0.9 / Math.max(bundaran.v_arus, 15)) * 60 + 0.5).toFixed(1);
+      document.getElementById("graphWeightList").innerHTML = `
+        <div class="flex justify-between py-1 border-b border-slate-200/70"><span class="text-slate-700">Terban → Bundaran UGM (0.7 km)</span><span class="font-bold ${terban.ispu > 100 ? "text-rose-600" : "text-slate-800"}">${tTB} mnt</span></div>
+        <div class="flex justify-between py-1 border-b border-slate-200/70"><span class="text-slate-700">Terban → Gerbang Lembah via Cik Di Tiro (1.3 km)</span><span class="font-bold text-emerald-600">${tTL} mnt</span></div>
+        <div class="flex justify-between py-1 border-b border-slate-200/70"><span class="text-slate-700">Jakal → Simpang Klebengan (0.8 km)</span><span class="font-bold ${klebengan.ispu > 100 ? "text-amber-600" : "text-slate-800"}">${tJK} mnt</span></div>
+        <div class="flex justify-between py-1"><span class="text-slate-700">Bundaran UGM → Gerbang Lembah (0.9 km)</span><span class="font-bold text-emerald-600">${tBL} mnt</span></div>
+      `;
 
-      // F. Update Multidisciplinary Table
-      const tbody = document.getElementById("detailTableBody");
-      tbody.innerHTML = slotRows.map(row => {
+      // Render Selected Route from Setting Rute onto Dashboard Map
+      renderSelectedDashboardRoute();
+
+      // Multidisciplinary Table
+      document.getElementById("detailTableBody").innerHTML = slotRows.map(row => {
         const st = getIspuStyle(row.ispu);
         return `
           <tr class="hover:bg-slate-50 transition">
@@ -837,49 +981,28 @@
             <td class="py-3 px-3 font-semibold">${row.v_arus} km/jam</td>
             <td class="py-3 px-3">${row.antrean} m <span class="text-xs text-slate-400">(ρ=${row.rho})</span></td>
             <td class="py-3 px-3">${row.co2} kg <span class="text-xs text-emerald-700 font-semibold">(${row.pohon} pohon)</span></td>
-            <td class="py-3 px-3">
-              <span class="px-2.5 py-1 rounded-md text-xs font-bold ${st.bg} ${st.text} border ${st.border}">
-                ${row.ispu.toFixed(1)} • ${row.kategori}
-              </span>
-            </td>
+            <td class="py-3 px-3"><span class="px-2.5 py-1 rounded-md text-xs font-bold ${st.bg} ${st.text} border ${st.border}">${row.ispu.toFixed(1)} • ${row.kategori}</span></td>
             <td class="py-3 px-3 font-semibold text-slate-700">Rp ${row.kerugian.toLocaleString("id-ID")}</td>
-            <td class="py-3 px-3 text-xs font-bold ${row.ispu > 100 ? 'text-rose-600' : 'text-emerald-700'}">${row.rekomendasi}</td>
+            <td class="py-3 px-3 text-xs font-bold ${row.ispu > 100 ? "text-rose-600" : "text-emerald-700"}">${row.rekomendasi}</td>
           </tr>
         `;
       }).join("");
 
-      // G. Update Greenshields Model Chart (Dual-Axis)
+      // Greenshields Chart
       document.getElementById("chartSlotLabel").textContent = `${selectedSlot} (${slotRows[0].jam} WIB)`;
       if (trafficChartInstance) trafficChartInstance.destroy();
-      const ctx2 = document.getElementById("trafficChart").getContext("2d");
-      trafficChartInstance = new Chart(ctx2, {
+      trafficChartInstance = new Chart(document.getElementById("trafficChart").getContext("2d"), {
         type: "bar",
         data: {
           labels: slotRows.map(r => r.lokasi.replace(" / Mirota", "")),
           datasets: [
-            {
-              label: "Volume Kendaraan (unit/15 mnt)",
-              data: slotRows.map(r => r.total),
-              backgroundColor: "#073C64",
-              borderRadius: 6,
-              yAxisID: "y"
-            },
-            {
-              label: "Kecepatan Arus (km/jam)",
-              data: slotRows.map(r => r.v_arus),
-              type: "line",
-              borderColor: "#FBB03B",
-              backgroundColor: "#FBB03B",
-              borderWidth: 3,
-              pointRadius: 5,
-              yAxisID: "y1"
-            }
+            { label: "Volume Kendaraan (unit/15 mnt)", data: slotRows.map(r => r.total), backgroundColor: "#073C64", borderRadius: 6, yAxisID: "y" },
+            { label: "Kecepatan Arus (km/jam)", data: slotRows.map(r => r.v_arus), type: "line", borderColor: "#FBB03B", backgroundColor: "#FBB03B", borderWidth: 3, pointRadius: 5, yAxisID: "y1" }
           ]
         },
         options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: { legend: { position: "bottom", labels: { boxWidth: 12, font: { size: 11, family: 'Plus Jakarta Sans' } } } },
+          responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { position: "bottom", labels: { boxWidth: 12, font: { size: 11 } } } },
           scales: {
             y: { beginAtZero: true, position: "left", title: { display: true, text: "Kendaraan / 15 mnt", font: { size: 11, weight: "bold" } } },
             y1: { beginAtZero: true, max: 48, position: "right", grid: { drawOnChartArea: false }, title: { display: true, text: "Kecepatan (km/jam)", font: { size: 11, weight: "bold" } } }
@@ -888,515 +1011,508 @@
       });
     }
 
-    // 4. INTELLIGENT DIJKSTRA ROUTE ADVISOR WITH DESTINATION & REAL LEAFLET ROUTING
-    function updateRouteAdvisor(slotRows) {
-      const origin = document.getElementById("originSelector").value;
-      const dest = document.getElementById("destSelector").value;
-      const klebengan = slotRows.find(d => d.lokasi === "Simpang Klebengan");
-      const bundaran = slotRows.find(d => d.lokasi === "Bundaran UGM");
-      const lembah = slotRows.find(d => d.lokasi === "Gerbang Lembah UGM");
-      const terban = slotRows.find(d => d.lokasi === "Simpang Terban / Mirota");
-
+    async function renderSelectedDashboardRoute() {
+      const routeId = document.getElementById("dashboardRouteSelector").value;
       const box = document.getElementById("routeDecisionBox");
-      const listEl = document.getElementById("graphWeightList");
-      document.getElementById("matrixSlotIndicator").textContent = slotRows[0].jam + " WIB";
+      const routeObj = appState.routes.find(r => r.id === routeId);
 
-      // Dynamically calculate link travel times based on active slot's v_arus
-      const t_terban_bundaran = ((0.7 / Math.max(terban.v_arus, 3)) * 60 + (terban.antrean > 50 ? 2.5 : 0.5)).toFixed(1);
-      const t_terban_lembah = ((1.3 / Math.max(lembah.v_arus, 15)) * 60 + 0.8).toFixed(1);
-      const t_jakal_klebengan = ((0.8 / Math.max(klebengan.v_arus, 5)) * 60 + (klebengan.antrean > 50 ? 2.0 : 0.5)).toFixed(1);
-      const t_bundaran_lembah = ((0.9 / Math.max(bundaran.v_arus, 15)) * 60 + 0.5).toFixed(1);
-
-      listEl.innerHTML = `
-        <div class="flex justify-between items-center py-1 border-b border-slate-200/70">
-          <span class="font-medium text-slate-700">Terban → Bundaran UGM (0.7 km)</span>
-          <span class="font-bold ${terban.ispu > 100 ? 'text-rose-600' : 'text-slate-800'}">${t_terban_bundaran} mnt (${terban.ispu > 100 ? 'Bottleneck' : 'Lancar'})</span>
-        </div>
-        <div class="flex justify-between items-center py-1 border-b border-slate-200/70">
-          <span class="font-medium text-slate-700">Terban → Gerbang Lembah via Cik Di Tiro (1.3 km)</span>
-          <span class="font-bold text-emerald-600">${t_terban_lembah} mnt (Alternatif Sehat)</span>
-        </div>
-        <div class="flex justify-between items-center py-1 border-b border-slate-200/70">
-          <span class="font-medium text-slate-700">Jakal → Simpang Klebengan (0.8 km)</span>
-          <span class="font-bold ${klebengan.ispu > 100 ? 'text-amber-600' : 'text-slate-800'}">${t_jakal_klebengan} mnt (${klebengan.ispu > 100 ? 'Padat' : 'Lancar'})</span>
-        </div>
-        <div class="flex justify-between items-center py-1">
-          <span class="font-medium text-slate-700">Bundaran UGM → Gerbang Lembah (0.9 km)</span>
-          <span class="font-bold text-emerald-600">${t_bundaran_lembah} mnt (Tercepat)</span>
-        </div>
-      `;
-
-      let title = "";
-      let desc = "";
-      let isAlert = false;
-      let routeCoords = [];
-
-      // Destination Labels & Exact OSM Coords
-      const destInfo = {
-        fmipa: { name: "Klaster MIPA / Teknik / Biologi (Utara)", coord: [-7.76708, 110.37565] },
-        gsp: { name: "Balairung / GSP / Psikologi (Tengah)", coord: [-7.77022, 110.37796] },
-        lembah: { name: "Klaster Lembah / FEB / Wisdom Park (Timur)", coord: [-7.77039, 110.38238] }
-      };
-
-      if (origin === "selatan") {
-        if (terban.ispu > 100) {
-          isAlert = true;
-          title = `⚠️ HINDARI Simpang Mirota (ISPU ${terban.ispu.toFixed(1)} - ${terban.kategori.split(" ")[0]})`;
-          desc = `Bottleneck & polusi tinggi terdeteksi di Simpang Mirota (antrean ${terban.antrean} m, kecepatan ${terban.v_arus} km/jam).<br>
-                  <strong>Rekomendasi Alih Rute dari Simpang Terban:</strong><br>
-                  Dari <strong>Simpang Terban</strong>, terus ke timur (Jl. Jend. Sudirman) lalu belok kiri masuk <strong>Jl. Cik Di Tiro lurus menuju Bundaran UGM</strong> (~1.03 km) untuk menghindari titik kemacetan Simpang Mirota.`;
-        } else {
-          title = `✅ Jalur Simpang Mirota Kondusif (ISPU: ${terban.ispu.toFixed(1)})`;
-          desc = `Simpang Mirota dalam kategori Sedang/Aman. Mahasiswa dari <strong>Simpang Terban</strong> dapat melaju normal melewati <strong>Simpang Mirota → Bundaran UGM</strong>.`;
-        }
-      } else if (origin === "timur") {
-        if (klebengan.ispu > 100) {
-          isAlert = true;
-          title = `⚠️ HINDARI Simpang Klebengan (ISPU ${klebengan.ispu.toFixed(1)} - Tidak Sehat)`;
-          desc = `Simpang Klebengan mengalami antrean panjang (${klebengan.antrean} m, CO₂ ${klebengan.co2} kg).<br>
-                  <strong>Rekomendasi Dijkstra Menuju ${destInfo[dest].name}:</strong><br>
-                  Alihkan rute ke selatan melalui <strong>Jl. Agro / Koridor Wisdom Park menuju Gerbang Lembah UGM</strong> (ISPU ${lembah.ispu.toFixed(1)}, kecepatan ${lembah.v_arus} km/jam), lalu lanjut ke ${destInfo[dest].name}.`;
-        } else {
-          title = `✅ Simpang Klebengan Lancar (ISPU: ${klebengan.ispu.toFixed(1)})`;
-          desc = `Arus di Klebengan lancar (${klebengan.v_arus} km/jam). Anda dapat langsung melintas melalui Jl. Agro menuju ${destInfo[dest].name}.`;
-        }
-      } else { // utara (Jl. Kaliurang)
-        if (bundaran.ispu > 100 || klebengan.ispu > 100) {
-          isAlert = true;
-          title = `⚠️ Waspada Kongesti Bundaran UGM (${bundaran.ispu.toFixed(1)}) & Klebengan (${klebengan.ispu.toFixed(1)})`;
-          desc = `Untuk menghindari akumulasi gas buang di Bundaran UGM,<br>
-                  <strong>Rekomendasi Dijkstra Menuju ${destInfo[dest].name}:</strong><br>
-                  Gunakan pintu masuk <strong>Pogung / Jl. Kaliurang Utara</strong> langsung ke Klaster MIPA/Teknik, atau akses lingkar dalam kampus menuju ${destInfo[dest].name}.`;
-        } else {
-          title = `✅ Koridor Jl. Kaliurang – Bundaran UGM Sehat (ISPU ${bundaran.ispu.toFixed(1)})`;
-          desc = `Kualitas udara area kampus terpantau dalam ambang aman. Rute utama Jl. Kaliurang menuju ${destInfo[dest].name} sangat lancar (${bundaran.v_arus} km/jam).`;
-        }
+      if (!routeObj) {
+        box.className = "mt-4 rounded-xl p-4 border-l-4 bg-slate-50 border-slate-300 text-slate-700";
+        box.innerHTML = `<p class="text-xs font-bold">Belum ada rute terpilih. Silakan buat rute di Tab <strong>⚙️ Setting Rute</strong>.</p>`;
+        if (dashRouteLayer) dashRouteLayer.clearLayers();
+        return;
       }
 
-      // Ambil rute dari konfigurasi "Setting Rute" (termasuk customNote & antiUTurn)
-      const routeKey = `${origin}_${isAlert ? "alert" : "normal"}_${dest}`;
-      const configuredRoute = routeConfig.routes[routeKey] || { waypoints: [], antiUTurn: false, customNote: "" };
-      routeCoords = configuredRoute.waypoints || [];
-      if (configuredRoute.customNote && configuredRoute.customNote.trim()) {
-        desc = configuredRoute.customNote.trim();
-      }
+      const destObj = appState.destinations.find(d => d.id === routeObj.destId);
+      const isAlert = routeObj.type === "alert";
 
+      const reqId = ++dashRouteReqSeq;
+      const osrmRes = await fetchOsrmRoute(routeObj.waypoints, !!routeObj.antiUTurn);
+      if (reqId !== dashRouteReqSeq) return;
+
+      const distKm = osrmRes.dist > 0 ? `${(osrmRes.dist / 1000).toFixed(2)} km` : "-";
       box.className = `mt-4 rounded-xl p-4 border-l-4 transition-all ${
         isAlert ? "bg-amber-50 border-amber-500 text-amber-950" : "bg-emerald-50 border-emerald-500 text-emerald-950"
       }`;
       box.innerHTML = `
-        <p class="text-xs sm:text-sm font-black mb-1.5">${title}</p>
-        <p class="text-xs leading-relaxed">${desc}</p>
+        <div class="flex items-start justify-between gap-2 mb-1.5">
+          <p class="text-xs sm:text-sm font-black">${isAlert ? "⚠️" : "✅"} ${routeObj.name}</p>
+          <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-white/80 border border-slate-200 shrink-0">📏 ${distKm}</span>
+        </div>
+        <p class="text-xs leading-relaxed">${routeObj.note || `Rute menuju <strong>${destObj ? destObj.name : "Titik Tujuan"}</strong> (${routeObj.waypoints.length} titik koordinat).`}</p>
       `;
 
-      // Update Map Polyline (Snapped to Real Roads via OSRM)
-      drawSnappedRoute(routeCoords, isAlert, destInfo[dest].name, !!configuredRoute.antiUTurn);
-    }
+      if (dashMap && dashRouteLayer && routeObj.waypoints.length >= 2) {
+        dashRouteLayer.clearLayers();
+        const coords = osrmRes.coords && osrmRes.coords.length > 1 ? osrmRes.coords : routeObj.waypoints;
 
-    async function fetchOsrmRoute(waypoints, antiUTurn) {
-      if (!waypoints || waypoints.length < 2) return { coords: waypoints || [], dist: 0 };
-      const profile = antiUTurn ? "foot" : "driving";
-      const cacheKey = profile + "|" + waypoints.map(c => c[0].toFixed(5) + "," + c[1].toFixed(5)).join("|");
-      if (osrmRouteCache[cacheKey]) return osrmRouteCache[cacheKey];
+        L.polyline(coords, { color: "#073C64", weight: 9, opacity: 0.85, lineCap: "round", lineJoin: "round" }).addTo(dashRouteLayer);
+        const line = L.polyline(coords, { color: isAlert ? "#FBB03B" : "#10B981", weight: 5, opacity: 1, lineCap: "round", lineJoin: "round" }).addTo(dashRouteLayer);
 
-      try {
-        const coordStr = waypoints.map(c => `${c[1]},${c[0]}`).join(";");
-        const url = `https://router.project-osrm.org/route/v1/${profile}/${coordStr}?overview=full&geometries=geojson`;
-        const res = await fetch(url);
-        if (res.ok) {
-          const data = await res.json();
-          if (data.code === "Ok" && data.routes && data.routes[0]) {
-            const result = {
-              coords: data.routes[0].geometry.coordinates.map(([lng, lat]) => [lat, lng]),
-              dist: data.routes[0].distance || 0
-            };
-            osrmRouteCache[cacheKey] = result;
-            return result;
-          }
-        }
-      } catch (err) {
-        console.warn("OSRM fallback to waypoints:", err);
+        const startIcon = L.divIcon({
+          className: "map-flag-start",
+          html: `<div class="bg-[#073C64] text-white font-bold text-[10px] px-2.5 py-0.5 rounded-full shadow-md border-2 border-white whitespace-nowrap">🚩 Awal</div>`,
+          iconSize: [56, 22], iconAnchor: [28, 11]
+        });
+        L.marker(coords[0], { icon: startIcon }).addTo(dashRouteLayer);
+
+        const endIcon = L.divIcon({
+          className: "map-flag-end",
+          html: `<div class="bg-emerald-600 text-white font-bold text-[10px] px-2.5 py-0.5 rounded-full shadow-md border-2 border-white whitespace-nowrap">🎯 ${destObj ? destObj.name : "Tujuan"} (${distKm})</div>`,
+          iconSize: [140, 22], iconAnchor: [70, 11]
+        });
+        L.marker(coords[coords.length - 1], { icon: endIcon }).addTo(dashRouteLayer);
+
+        dashMap.fitBounds(line.getBounds(), { padding: [45, 45], maxZoom: 16 });
       }
-      return { coords: waypoints, dist: 0 };
-    }
-
-    async function drawSnappedRoute(waypoints, isAlert, destLabel, antiUTurn = false) {
-      if (!mapInstance || !mapRouteGroup) return;
-      const reqId = ++routeRequestSeq;
-      if (!waypoints || waypoints.length < 2) {
-        mapRouteGroup.clearLayers();
-        return;
-      }
-
-      const osrmRes = await fetchOsrmRoute(waypoints, antiUTurn);
-
-      // Ignore outdated async responses
-      if (reqId !== routeRequestSeq) return;
-
-      const finalCoords = osrmRes.coords && osrmRes.coords.length > 1 ? osrmRes.coords : waypoints;
-      mapRouteGroup.clearLayers();
-
-      // Outer Navy Casing Line (makes route crisp & clear on OSM roads)
-      L.polyline(finalCoords, {
-        color: '#073C64',
-        weight: 9,
-        opacity: 0.85,
-        lineCap: 'round',
-        lineJoin: 'round'
-      }).addTo(mapRouteGroup);
-
-      // Inner Glowing Gold/Green Core Line
-      const routeLine = L.polyline(finalCoords, {
-        color: isAlert ? '#FBB03B' : '#10B981',
-        weight: 5,
-        opacity: 1,
-        lineCap: 'round',
-        lineJoin: 'round'
-      }).addTo(mapRouteGroup);
-
-      // Origin & Destination Markers on Real Road
-      const startIcon = L.divIcon({
-        className: 'map-flag-start',
-        html: `<div class="bg-[#073C64] text-white font-bold text-[10px] px-2.5 py-0.5 rounded-full shadow-md border-2 border-white whitespace-nowrap">🚩 Awal</div>`,
-        iconSize: [56, 22],
-        iconAnchor: [28, 11]
-      });
-      L.marker(finalCoords[0], { icon: startIcon }).addTo(mapRouteGroup);
-
-      const distLabel = osrmRes.dist > 0 ? ` (${(osrmRes.dist / 1000).toFixed(2)} km)` : "";
-      const endIcon = L.divIcon({
-        className: 'map-flag-end',
-        html: `<div class="bg-emerald-600 text-white font-bold text-[10px] px-2.5 py-0.5 rounded-full shadow-md border-2 border-white whitespace-nowrap">🎯 Tujuan${distLabel}</div>`,
-        iconSize: [96, 22],
-        iconAnchor: [48, 11]
-      });
-      L.marker(finalCoords[finalCoords.length - 1], { icon: endIcon })
-        .bindTooltip(destLabel, { direction: 'top' })
-        .addTo(mapRouteGroup);
-
-      mapInstance.fitBounds(routeLine.getBounds(), { padding: [45, 45], maxZoom: 16 });
     }
 
     // =========================================================================
-    // 5. SETTING RUTE & TITIK OBSERVASI (EDITOR PETA INTERAKTIF)
+    // 6. TAB SETTING RUTE (A. OBSERVASI, B. TUJUAN, C. RUTE)
     // =========================================================================
     let editorMap = null;
-    let editorNodeLayer = null;
-    let editorRouteLayer = null;
-    let editorTab = "routes"; // 'routes' | 'nodes'
-    let pickingNodeName = null;
-    let draftConfig = null;
-    let editorRouteReqSeq = 0;
-
-    function getEdRouteKey() {
-      return `${document.getElementById("edOrigin").value}_${document.getElementById("edMode").value}_${document.getElementById("edDest").value}`;
-    }
-
-    function getEdRouteObj() {
-      const k = getEdRouteKey();
-      if (!draftConfig.routes[k]) {
-        draftConfig.routes[k] = { waypoints: [], antiUTurn: false, customNote: "" };
-      }
-      return draftConfig.routes[k];
-    }
+    let edObsLayer = null;
+    let edDestLayer = null;
+    let edDraftLayer = null;
+    let edSubTab = "A"; // 'A' | 'B' | 'C'
+    let edPendingCoord = null; // Temporary clicked coord for A or B
+    let edDraftWaypoints = []; // Waypoints for Section C
+    let edEditingRouteId = null; // Null = new route, string = editing existing route
+    let edRouteReqSeq = 0;
 
     function initEditorMapOnce() {
       if (editorMap) return;
       editorMap = L.map("editorMap", { center: [-7.7740, 110.3780], zoom: 15 });
-      const osm = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "&copy; OpenStreetMap" });
-      const esri = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}", { maxZoom: 19, attribution: "&copy; Esri" });
-      const sat = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", { maxZoom: 19, attribution: "&copy; Esri" });
-      osm.addTo(editorMap);
-      L.control.layers({ "🗺️ OpenStreetMap": osm, "🛣️ Esri Street": esri, "🛰️ Satelit": sat }, null, { position: "topright" }).addTo(editorMap);
+      const layers = createBaseLayers();
+      layers.osm.addTo(editorMap);
+      L.control.layers({
+        "🗺️ OpenStreetMap": layers.osm,
+        "🛣️ Esri Street": layers.esriStreet,
+        "🛰️ Satelit UGM": layers.esriSat
+      }, null, { position: "topright" }).addTo(editorMap);
 
-      editorNodeLayer = L.layerGroup().addTo(editorMap);
-      editorRouteLayer = L.layerGroup().addTo(editorMap);
+      edObsLayer = L.layerGroup().addTo(editorMap);
+      edDestLayer = L.layerGroup().addTo(editorMap);
+      edDraftLayer = L.layerGroup().addTo(editorMap);
 
       editorMap.on("click", (e) => {
-        const latlng = [parseFloat(e.latlng.lat.toFixed(6)), parseFloat(e.latlng.lng.toFixed(6))];
-        if (editorTab === "nodes") {
-          if (pickingNodeName) {
-            draftConfig.nodes[pickingNodeName] = latlng;
-            pickingNodeName = null;
-            renderEditorAll();
-          }
-        } else {
-          const rObj = getEdRouteObj();
-          rObj.waypoints.push(latlng);
-          renderEditorAll();
+        const pt = [parseFloat(e.latlng.lat.toFixed(6)), parseFloat(e.latlng.lng.toFixed(6))];
+        if (edSubTab === "A") {
+          edPendingCoord = pt;
+          document.getElementById("inObsCoord").value = `${pt[0]}, ${pt[1]}`;
+          renderEditorMapLayers();
+        } else if (edSubTab === "B") {
+          edPendingCoord = pt;
+          document.getElementById("inDestCoord").value = `${pt[0]}, ${pt[1]}`;
+          renderEditorMapLayers();
+        } else if (edSubTab === "C") {
+          edDraftWaypoints.push(pt);
+          renderDraftRoutePanel();
+          renderEditorMapLayers();
         }
+      });
+
+      document.getElementById("btnEditorFocusUGM").addEventListener("click", () => {
+        editorMap.flyTo([-7.7740, 110.3780], 15, { duration: 0.8 });
       });
     }
 
-    function openRouteSettings() {
-      draftConfig = cloneConfig(routeConfig);
-      // Sync dropdown awal editor dengan dropdown dashboard aktif
-      document.getElementById("edOrigin").value = document.getElementById("originSelector").value;
-      document.getElementById("edDest").value = document.getElementById("destSelector").value;
-      pickingNodeName = null;
-      setEditorTab("routes");
+    function setSubTab(tab) {
+      edSubTab = tab;
+      edPendingCoord = null;
+      const tabs = { A: "subTabObs", B: "subTabDest", C: "subTabRoute" };
+      const panels = { A: "panelSecA", B: "panelSecB", C: "panelSecC" };
+      Object.keys(tabs).forEach(k => {
+        const btn = document.getElementById(tabs[k]);
+        const pan = document.getElementById(panels[k]);
+        if (k === tab) {
+          btn.className = "py-2 px-2 rounded-lg text-xs font-extrabold transition bg-[#073C64] text-white shadow cursor-pointer";
+          pan.classList.remove("hidden");
+        } else {
+          btn.className = "py-2 px-2 rounded-lg text-xs font-extrabold transition text-slate-600 hover:text-slate-900 cursor-pointer";
+          pan.classList.add("hidden");
+        }
+      });
 
-      document.getElementById("routeSettingsModal").classList.remove("hidden");
-      initEditorMapOnce();
-      setTimeout(() => {
-        editorMap.invalidateSize();
-        renderEditorAll();
-      }, 150);
+      const banner = document.getElementById("editorMapBanner");
+      if (tab === "A") banner.textContent = "📍 Mode A (Observasi): Klik peta untuk memilih titik observasi baru, atau geser pin merah";
+      if (tab === "B") banner.textContent = "🎯 Mode B (Tujuan): Klik peta untuk memilih titik tujuan baru, atau geser pin hijau";
+      if (tab === "C") banner.textContent = "🛣️ Mode C (Rute): Klik peta untuk menempatkan Titik Awal & titik-titik rute hingga Tujuan";
+
+      renderSettingWorkspace();
     }
 
-    function closeRouteSettings() {
-      document.getElementById("routeSettingsModal").classList.add("hidden");
-    }
+    function renderSettingWorkspace() {
+      // A. List Observations
+      document.getElementById("countObs").textContent = appState.observations.length;
+      document.getElementById("listObs").innerHTML = appState.observations.map((o, i) => `
+        <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <p class="text-xs font-extrabold text-slate-800 truncate">📍 ${o.name}</p>
+            <p class="text-[10px] font-mono text-slate-500">${o.coord[0].toFixed(5)}, ${o.coord[1].toFixed(5)}</p>
+          </div>
+          <div class="flex items-center gap-1 shrink-0">
+            <button type="button" data-focus-obs="${i}" class="px-2 py-1 rounded bg-white border border-slate-200 text-[10px] font-bold text-slate-600 hover:bg-slate-100 cursor-pointer">Fokus</button>
+            <button type="button" data-del-obs="${i}" class="px-2 py-1 rounded bg-rose-50 text-[10px] font-bold text-rose-600 hover:bg-rose-100 cursor-pointer">✕</button>
+          </div>
+        </div>
+      `).join("");
 
-    function setEditorTab(tab) {
-      editorTab = tab;
-      pickingNodeName = null;
-      const btnR = document.getElementById("tabBtnRoutes");
-      const btnN = document.getElementById("tabBtnNodes");
-      const panR = document.getElementById("panelEditRoutes");
-      const panN = document.getElementById("panelEditNodes");
+      document.querySelectorAll("[data-focus-obs]").forEach(b => b.addEventListener("click", () => {
+        const o = appState.observations[parseInt(b.dataset.focusObs, 10)];
+        if (o && editorMap) editorMap.flyTo(o.coord, 16, { duration: 0.6 });
+      }));
+      document.querySelectorAll("[data-del-obs]").forEach(b => b.addEventListener("click", () => {
+        appState.observations.splice(parseInt(b.dataset.delObs, 10), 1);
+        saveAppState();
+        renderSettingWorkspace();
+      }));
 
-      if (tab === "routes") {
-        btnR.className = "py-2 px-3 rounded-lg text-xs font-extrabold transition bg-[#073C64] text-white shadow";
-        btnN.className = "py-2 px-3 rounded-lg text-xs font-extrabold transition text-slate-600 hover:text-slate-900";
-        panR.classList.remove("hidden");
-        panN.classList.add("hidden");
-      } else {
-        btnN.className = "py-2 px-3 rounded-lg text-xs font-extrabold transition bg-[#073C64] text-white shadow";
-        btnR.className = "py-2 px-3 rounded-lg text-xs font-extrabold transition text-slate-600 hover:text-slate-900";
-        panN.classList.remove("hidden");
-        panR.classList.add("hidden");
-      }
-      if (draftConfig) renderEditorAll();
-    }
+      // B. List Destinations
+      document.getElementById("countDest").textContent = appState.destinations.length;
+      document.getElementById("listDest").innerHTML = appState.destinations.map((d, i) => `
+        <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <p class="text-xs font-extrabold text-slate-800 truncate">🎯 ${d.name}</p>
+            <p class="text-[10px] font-mono text-slate-500">${d.coord[0].toFixed(5)}, ${d.coord[1].toFixed(5)}</p>
+          </div>
+          <div class="flex items-center gap-1 shrink-0">
+            <button type="button" data-focus-dest="${i}" class="px-2 py-1 rounded bg-white border border-slate-200 text-[10px] font-bold text-slate-600 hover:bg-slate-100 cursor-pointer">Fokus</button>
+            <button type="button" data-del-dest="${i}" class="px-2 py-1 rounded bg-rose-50 text-[10px] font-bold text-rose-600 hover:bg-rose-100 cursor-pointer">✕</button>
+          </div>
+        </div>
+      `).join("");
 
-    function renderEditorAll() {
-      const hint = document.getElementById("editorMapHint");
-      if (editorTab === "nodes") {
-        hint.textContent = pickingNodeName
-          ? `📍 Klik posisi baru di peta untuk: ${pickingNodeName}`
-          : `📍 Geser pin merah di peta atau klik "Pilih di Peta" di panel kiri`;
-      } else {
-        hint.textContent = `🖱️ Klik peta untuk menambah titik rute (${document.getElementById("edOrigin").value.toUpperCase()} • ${document.getElementById("edMode").value === "alert" ? "ALIH RUTE" : "NORMAL"})`;
-      }
+      document.querySelectorAll("[data-focus-dest]").forEach(b => b.addEventListener("click", () => {
+        const d = appState.destinations[parseInt(b.dataset.focusDest, 10)];
+        if (d && editorMap) editorMap.flyTo(d.coord, 16, { duration: 0.6 });
+      }));
+      document.querySelectorAll("[data-del-dest]").forEach(b => b.addEventListener("click", () => {
+        appState.destinations.splice(parseInt(b.dataset.delDest, 10), 1);
+        saveAppState();
+        renderSettingWorkspace();
+      }));
 
-      // 1. Render Observation Nodes List & Markers
-      const nodeListEl = document.getElementById("edNodeList");
-      editorNodeLayer.clearLayers();
-      const nodeNames = Object.keys(draftConfig.nodes);
-      nodeListEl.innerHTML = nodeNames.map(name => {
-        const c = draftConfig.nodes[name];
-        const isPicking = pickingNodeName === name;
+      // Sync Destination Dropdown in Section C
+      const selDestC = document.getElementById("inRouteDestId");
+      const prevDestC = selDestC.value;
+      selDestC.innerHTML = appState.destinations.length
+        ? appState.destinations.map(d => `<option value="${d.id}">${d.name}</option>`).join("")
+        : `<option value="">-- Tambah tujuan dulu di Tab B --</option>`;
+      if ([...selDestC.options].some(o => o.value === prevDestC)) selDestC.value = prevDestC;
+
+      // C. List Routes
+      document.getElementById("countRoutes").textContent = appState.routes.length;
+      document.getElementById("listRoutes").innerHTML = appState.routes.map((r, i) => {
+        const dObj = appState.destinations.find(d => d.id === r.destId);
+        const isEditing = edEditingRouteId === r.id;
         return `
-          <div class="p-2.5 rounded-xl border ${isPicking ? 'border-amber-500 bg-amber-50' : 'border-slate-200 bg-slate-50'} flex items-center justify-between gap-2">
+          <div class="p-2.5 rounded-xl border ${isEditing ? "border-amber-500 bg-amber-50" : "border-slate-200 bg-slate-50"} flex items-center justify-between gap-2">
             <div class="min-w-0">
-              <p class="text-xs font-extrabold text-slate-800 truncate">${name}</p>
-              <p class="text-[10px] font-mono text-slate-500">${c[0].toFixed(5)}, ${c[1].toFixed(5)}</p>
+              <p class="text-xs font-extrabold text-slate-800 truncate">${r.type === "alert" ? "⚠️" : "✅"} ${r.name}</p>
+              <p class="text-[10px] text-slate-500">Tujuan: ${dObj ? dObj.name : "-"} • ${r.waypoints.length} titik</p>
             </div>
-            <button data-pick-node="${name}" class="px-2.5 py-1 rounded-lg text-[11px] font-bold shrink-0 transition ${isPicking ? 'bg-amber-500 text-white' : 'bg-[#073C64] hover:bg-[#094A7B] text-white'}">
-              ${isPicking ? 'Klik Peta...' : '📍 Pilih'}
-            </button>
+            <div class="flex items-center gap-1 shrink-0">
+              <button type="button" data-edit-route="${r.id}" class="px-2 py-1 rounded bg-[#073C64] text-[10px] font-bold text-white hover:bg-[#094A7B] cursor-pointer">Edit</button>
+              <button type="button" data-del-route="${i}" class="px-2 py-1 rounded bg-rose-50 text-[10px] font-bold text-rose-600 hover:bg-rose-100 cursor-pointer">✕</button>
+            </div>
           </div>
         `;
       }).join("");
 
-      nodeListEl.querySelectorAll("[data-pick-node]").forEach(btn => {
-        btn.addEventListener("click", () => {
-          const name = btn.getAttribute("data-pick-node");
-          pickingNodeName = pickingNodeName === name ? null : name;
-          renderEditorAll();
-        });
-      });
+      document.querySelectorAll("[data-edit-route]").forEach(b => b.addEventListener("click", () => {
+        const r = appState.routes.find(x => x.id === b.dataset.editRoute);
+        if (!r) return;
+        edEditingRouteId = r.id;
+        document.getElementById("inRouteName").value = r.name;
+        document.getElementById("inRouteDestId").value = r.destId || "";
+        document.getElementById("inRouteType").value = r.type || "alert";
+        document.getElementById("inRouteAntiUTurn").checked = !!r.antiUTurn;
+        document.getElementById("inRouteNote").value = r.note || "";
+        edDraftWaypoints = cloneObj(r.waypoints || []);
+        document.getElementById("btnSaveRoute").textContent = "💾 Simpan Perubahan Rute";
+        document.getElementById("btnCancelEditRoute").classList.remove("hidden");
+        renderSettingWorkspace();
+      }));
 
-      nodeNames.forEach(name => {
-        const c = draftConfig.nodes[name];
-        const icon = L.divIcon({
-          className: "ed-obs-pin",
-          html: `<div class="bg-rose-600 text-white font-bold text-[10px] px-2 py-0.5 rounded-full shadow-md border-2 border-white whitespace-nowrap">📍 ${name.replace(" / Mirota", "")}</div>`,
-          iconSize: [110, 22],
-          iconAnchor: [55, 11]
-        });
-        const m = L.marker(c, { icon, draggable: editorTab === "nodes" }).addTo(editorNodeLayer);
-        m.on("dragend", (ev) => {
-          const pos = ev.target.getLatLng();
-          draftConfig.nodes[name] = [parseFloat(pos.lat.toFixed(6)), parseFloat(pos.lng.toFixed(6))];
-          renderEditorAll();
-        });
-      });
+      document.querySelectorAll("[data-del-route]").forEach(b => b.addEventListener("click", () => {
+        const idx = parseInt(b.dataset.delRoute, 10);
+        if (appState.routes[idx] && appState.routes[idx].id === edEditingRouteId) resetRouteForm();
+        appState.routes.splice(idx, 1);
+        saveAppState();
+        renderSettingWorkspace();
+      }));
 
-      // 2. Render Active Route Controls, Waypoint List & Route Polyline
-      const rObj = getEdRouteObj();
-      document.getElementById("edAntiUTurn").checked = !!rObj.antiUTurn;
-      document.getElementById("edCustomNote").value = rObj.customNote || "";
+      renderDraftRoutePanel();
+      renderEditorMapLayers();
+    }
 
-      const wpEl = document.getElementById("edWaypointList");
-      if (!rObj.waypoints.length) {
-        wpEl.innerHTML = `<p class="text-[11px] text-slate-400 italic py-2 text-center">Belum ada titik. Klik di peta untuk mulai menggambar rute.</p>`;
+    function renderDraftRoutePanel() {
+      const el = document.getElementById("draftWaypointList");
+      if (!edDraftWaypoints.length) {
+        el.innerHTML = `<p class="text-[11px] text-slate-400 italic text-center py-1">Klik peta untuk mulai menempatkan Titik Awal rute.</p>`;
       } else {
-        wpEl.innerHTML = rObj.waypoints.map((pt, idx) => {
-          const role = idx === 0 ? "🚩 Awal" : (idx === rObj.waypoints.length - 1 ? "🎯 Tujuan" : `🔹 Titik ${idx + 1}`);
+        el.innerHTML = edDraftWaypoints.map((pt, i) => {
+          const role = i === 0 ? "🚩 Awal" : (i === edDraftWaypoints.length - 1 ? "🎯 Akhir" : `🔹 Titik ${i + 1}`);
           return `
-            <div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5">
-              <div>
-                <span class="font-bold text-slate-800">${role}</span>
-                <span class="text-[10px] font-mono text-slate-500 ml-1">${pt[0].toFixed(5)}, ${pt[1].toFixed(5)}</span>
-              </div>
-              <button data-del-wp="${idx}" class="text-rose-600 hover:text-rose-800 font-bold px-1.5" title="Hapus titik">✕</button>
+            <div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded px-2 py-1">
+              <span><strong>${role}</strong> <span class="font-mono text-[10px] text-slate-500">${pt[0].toFixed(5)}, ${pt[1].toFixed(5)}</span></span>
+              <button type="button" data-del-dwp="${i}" class="text-rose-600 font-bold px-1 cursor-pointer">✕</button>
             </div>
           `;
         }).join("");
+        el.querySelectorAll("[data-del-dwp]").forEach(b => b.addEventListener("click", () => {
+          edDraftWaypoints.splice(parseInt(b.dataset.delDwp, 10), 1);
+          renderDraftRoutePanel();
+          renderEditorMapLayers();
+        }));
+      }
+    }
 
-        wpEl.querySelectorAll("[data-del-wp]").forEach(btn => {
-          btn.addEventListener("click", () => {
-            const idx = parseInt(btn.getAttribute("data-del-wp"), 10);
-            rObj.waypoints.splice(idx, 1);
-            renderEditorAll();
+    function resetRouteForm() {
+      edEditingRouteId = null;
+      edDraftWaypoints = [];
+      document.getElementById("inRouteName").value = "";
+      document.getElementById("inRouteNote").value = "";
+      document.getElementById("inRouteAntiUTurn").checked = false;
+      document.getElementById("btnSaveRoute").textContent = "+ Tambah Rute";
+      document.getElementById("btnCancelEditRoute").classList.add("hidden");
+      document.getElementById("draftRouteDist").textContent = "0.00 km";
+    }
+
+    async function renderEditorMapLayers() {
+      if (!editorMap) return;
+      edObsLayer.clearLayers();
+      edDestLayer.clearLayers();
+      edDraftLayer.clearLayers();
+
+      // 1. Render Observations (Draggable in Tab A)
+      appState.observations.forEach((obs, idx) => {
+        const icon = L.divIcon({
+          className: "ed-obs",
+          html: `<div class="bg-rose-600 text-white font-bold text-[10px] px-2 py-0.5 rounded-full shadow-md border-2 border-white whitespace-nowrap">📍 ${obs.name}</div>`,
+          iconSize: [120, 22], iconAnchor: [60, 11]
+        });
+        const m = L.marker(obs.coord, { icon, draggable: edSubTab === "A" }).addTo(edObsLayer);
+        m.on("dragend", (ev) => {
+          const p = ev.target.getLatLng();
+          appState.observations[idx].coord = [parseFloat(p.lat.toFixed(6)), parseFloat(p.lng.toFixed(6))];
+          saveAppState();
+          renderSettingWorkspace();
+        });
+      });
+
+      // 2. Render Destinations (Draggable in Tab B)
+      appState.destinations.forEach((dest, idx) => {
+        const icon = L.divIcon({
+          className: "ed-dest",
+          html: `<div class="bg-emerald-600 text-white font-bold text-[10px] px-2 py-0.5 rounded-full shadow-md border-2 border-white whitespace-nowrap">🎯 ${dest.name}</div>`,
+          iconSize: [120, 22], iconAnchor: [60, 11]
+        });
+        const m = L.marker(dest.coord, { icon, draggable: edSubTab === "B" }).addTo(edDestLayer);
+        m.on("dragend", (ev) => {
+          const p = ev.target.getLatLng();
+          appState.destinations[idx].coord = [parseFloat(p.lat.toFixed(6)), parseFloat(p.lng.toFixed(6))];
+          saveAppState();
+          renderSettingWorkspace();
+        });
+      });
+
+      // 3. Pending Pin for Tab A or B
+      if ((edSubTab === "A" || edSubTab === "B") && edPendingCoord) {
+        const icon = L.divIcon({
+          className: "ed-pending",
+          html: `<div class="bg-amber-400 text-[#073C64] font-black text-[10px] px-2.5 py-0.5 rounded-full shadow-lg border-2 border-[#073C64] whitespace-nowrap">✨ Titik Baru</div>`,
+          iconSize: [90, 22], iconAnchor: [45, 11]
+        });
+        L.marker(edPendingCoord, { icon }).addTo(edDraftLayer);
+      }
+
+      // 4. Active Route Draft in Tab C
+      if (edSubTab === "C" && edDraftWaypoints.length) {
+        edDraftWaypoints.forEach((pt, idx) => {
+          const bg = idx === 0 ? "#073C64" : (idx === edDraftWaypoints.length - 1 ? "#059669" : "#F59E0B");
+          const icon = L.divIcon({
+            className: "ed-wp",
+            html: `<div style="background:${bg}" class="w-6 h-6 rounded-full text-white text-[11px] font-black flex items-center justify-center border-2 border-white shadow-md cursor-move">${idx + 1}</div>`,
+            iconSize: [24, 24], iconAnchor: [12, 12]
+          });
+          const m = L.marker(pt, { icon, draggable: true }).addTo(edDraftLayer);
+          m.on("dragend", (ev) => {
+            const p = ev.target.getLatLng();
+            edDraftWaypoints[idx] = [parseFloat(p.lat.toFixed(6)), parseFloat(p.lng.toFixed(6))];
+            renderDraftRoutePanel();
+            renderEditorMapLayers();
           });
         });
-      }
 
-      renderEditorRoutePolyline(rObj);
+        if (edDraftWaypoints.length >= 2) {
+          const reqId = ++edRouteReqSeq;
+          const antiUTurn = document.getElementById("inRouteAntiUTurn").checked;
+          const osrmRes = await fetchOsrmRoute(edDraftWaypoints, antiUTurn);
+          if (reqId !== edRouteReqSeq) return;
+          const coords = osrmRes.coords && osrmRes.coords.length > 1 ? osrmRes.coords : edDraftWaypoints;
+          const isAlert = document.getElementById("inRouteType").value === "alert";
+          document.getElementById("draftRouteDist").textContent = osrmRes.dist > 0 ? `${(osrmRes.dist / 1000).toFixed(2)} km` : "Garis Lurus";
+
+          L.polyline(coords, { color: "#073C64", weight: 8, opacity: 0.85, lineCap: "round", lineJoin: "round" }).addTo(edDraftLayer);
+          L.polyline(coords, { color: isAlert ? "#FBB03B" : "#10B981", weight: 4.5, opacity: 1, lineCap: "round", lineJoin: "round" }).addTo(edDraftLayer);
+        } else {
+          document.getElementById("draftRouteDist").textContent = "0.00 km";
+        }
+      }
     }
 
-    async function renderEditorRoutePolyline(rObj) {
-      const reqId = ++editorRouteReqSeq;
-      editorRouteLayer.clearLayers();
-      const isAlert = document.getElementById("edMode").value === "alert";
+    // 7. EVENT LISTENERS
+    document.getElementById("navTabDashboard").addEventListener("click", () => switchMainTab("dashboard"));
+    document.getElementById("navTabSetting").addEventListener("click", () => switchMainTab("setting"));
+    document.getElementById("btnGoSettingFromNav").addEventListener("click", () => switchMainTab("setting"));
+    document.getElementById("btnBackToDashboard").addEventListener("click", () => switchMainTab("dashboard"));
 
-      // Draw draggable waypoint markers
-      rObj.waypoints.forEach((pt, idx) => {
-        const bg = idx === 0 ? "#073C64" : (idx === rObj.waypoints.length - 1 ? "#059669" : "#F59E0B");
-        const icon = L.divIcon({
-          className: "ed-wp-pin",
-          html: `<div style="background:${bg}" class="w-6 h-6 rounded-full text-white text-[11px] font-black flex items-center justify-center border-2 border-white shadow-md cursor-move">${idx + 1}</div>`,
-          iconSize: [24, 24],
-          iconAnchor: [12, 12]
-        });
-        const marker = L.marker(pt, { icon, draggable: true }).addTo(editorRouteLayer);
-        marker.on("dragend", (ev) => {
-          const pos = ev.target.getLatLng();
-          rObj.waypoints[idx] = [parseFloat(pos.lat.toFixed(6)), parseFloat(pos.lng.toFixed(6))];
-          renderEditorAll();
-        });
-      });
-
-      if (rObj.waypoints.length < 2) {
-        document.getElementById("edRouteDist").textContent = "0.00 km";
-        return;
-      }
-
-      const osrmRes = await fetchOsrmRoute(rObj.waypoints, !!rObj.antiUTurn);
-      if (reqId !== editorRouteReqSeq) return;
-
-      const coords = osrmRes.coords && osrmRes.coords.length > 1 ? osrmRes.coords : rObj.waypoints;
-      document.getElementById("edRouteDist").textContent = osrmRes.dist > 0 ? `${(osrmRes.dist / 1000).toFixed(2)} km` : "Garis Lurus";
-
-      L.polyline(coords, { color: "#073C64", weight: 8, opacity: 0.85, lineCap: "round", lineJoin: "round" }).addTo(editorRouteLayer);
-      L.polyline(coords, { color: isAlert ? "#FBB03B" : "#10B981", weight: 4.5, opacity: 1, lineCap: "round", lineJoin: "round" }).addTo(editorRouteLayer);
-    }
-
-    // EVENT LISTENERS (DASHBOARD + SETTING RUTE)
     document.getElementById("slotSelector").addEventListener("change", updateDashboard);
-    document.getElementById("originSelector").addEventListener("change", () => {
-      const selectedSlot = document.getElementById("slotSelector").value;
-      updateRouteAdvisor(gamaflowData.filter(d => d.slot === selectedSlot));
+    document.getElementById("dashboardDestFilter").addEventListener("change", () => {
+      syncDashboardRouteSelectors();
+      renderSelectedDashboardRoute();
     });
-    document.getElementById("destSelector").addEventListener("change", () => {
-      const selectedSlot = document.getElementById("slotSelector").value;
-      updateRouteAdvisor(gamaflowData.filter(d => d.slot === selectedSlot));
+    document.getElementById("dashboardRouteSelector").addEventListener("change", renderSelectedDashboardRoute);
+
+    // Sub-tabs A / B / C
+    document.getElementById("subTabObs").addEventListener("click", () => setSubTab("A"));
+    document.getElementById("subTabDest").addEventListener("click", () => setSubTab("B"));
+    document.getElementById("subTabRoute").addEventListener("click", () => setSubTab("C"));
+
+    // Section A actions
+    document.getElementById("btnPickObs").addEventListener("click", () => {
+      document.getElementById("editorMapBanner").textContent = "📍 Silakan KLIK langsung lokasi persimpangan observasi di peta!";
     });
-
-    document.getElementById("btnOpenRouteSettingsNav").addEventListener("click", openRouteSettings);
-    document.getElementById("btnOpenRouteSettingsMap").addEventListener("click", openRouteSettings);
-    document.getElementById("btnCloseRouteSettings").addEventListener("click", closeRouteSettings);
-    document.getElementById("btnCancelRouteSettings").addEventListener("click", closeRouteSettings);
-
-    document.getElementById("tabBtnRoutes").addEventListener("click", () => setEditorTab("routes"));
-    document.getElementById("tabBtnNodes").addEventListener("click", () => setEditorTab("nodes"));
-
-    ["edOrigin", "edMode", "edDest"].forEach(id => {
-      document.getElementById(id).addEventListener("change", renderEditorAll);
-    });
-
-    document.getElementById("edAntiUTurn").addEventListener("change", (e) => {
-      getEdRouteObj().antiUTurn = e.target.checked;
-      renderEditorAll();
-    });
-    document.getElementById("edCustomNote").addEventListener("input", (e) => {
-      getEdRouteObj().customNote = e.target.value;
+    document.getElementById("btnAddObs").addEventListener("click", () => {
+      const name = document.getElementById("inObsName").value.trim();
+      if (!name) return alert("Isi Nama Lokasi Observasi terlebih dahulu!");
+      if (!edPendingCoord) return alert("Klik peta di sebelah kanan untuk menentukan titik koordinatnya!");
+      appState.observations.push({ id: "obs_" + Date.now(), name, coord: cloneObj(edPendingCoord) });
+      document.getElementById("inObsName").value = "";
+      document.getElementById("inObsCoord").value = "";
+      edPendingCoord = null;
+      saveAppState();
+      renderSettingWorkspace();
     });
 
-    document.getElementById("btnUndoPt").addEventListener("click", () => {
-      const rObj = getEdRouteObj();
-      if (rObj.waypoints.length) {
-        rObj.waypoints.pop();
-        renderEditorAll();
+    // Section B actions
+    document.getElementById("btnPickDest").addEventListener("click", () => {
+      document.getElementById("editorMapBanner").textContent = "🎯 Silakan KLIK langsung lokasi tujuan di peta!";
+    });
+    document.getElementById("btnAddDest").addEventListener("click", () => {
+      const name = document.getElementById("inDestName").value.trim();
+      if (!name) return alert("Isi Nama Tujuan terlebih dahulu!");
+      if (!edPendingCoord) return alert("Klik peta di sebelah kanan untuk menentukan titik tujuannya!");
+      appState.destinations.push({ id: "dest_" + Date.now(), name, coord: cloneObj(edPendingCoord) });
+      document.getElementById("inDestName").value = "";
+      document.getElementById("inDestCoord").value = "";
+      edPendingCoord = null;
+      saveAppState();
+      renderSettingWorkspace();
+    });
+
+    // Section C actions
+    document.getElementById("btnSnapToDest").addEventListener("click", () => {
+      const destId = document.getElementById("inRouteDestId").value;
+      const dObj = appState.destinations.find(d => d.id === destId);
+      if (!dObj) return alert("Pilih Titik Tujuan terlebih dahulu!");
+      edDraftWaypoints.push(cloneObj(dObj.coord));
+      renderDraftRoutePanel();
+      renderEditorMapLayers();
+    });
+    document.getElementById("btnUndoRoutePt").addEventListener("click", () => {
+      if (edDraftWaypoints.length) {
+        edDraftWaypoints.pop();
+        renderDraftRoutePanel();
+        renderEditorMapLayers();
       }
     });
-    document.getElementById("btnClearPts").addEventListener("click", () => {
-      getEdRouteObj().waypoints = [];
-      renderEditorAll();
+    document.getElementById("btnClearRoutePts").addEventListener("click", () => {
+      edDraftWaypoints = [];
+      renderDraftRoutePanel();
+      renderEditorMapLayers();
     });
-    document.getElementById("btnApplyAllDest").addEventListener("click", () => {
-      const origin = document.getElementById("edOrigin").value;
-      const mode = document.getElementById("edMode").value;
-      const src = cloneConfig(getEdRouteObj());
-      ["fmipa", "gsp", "lembah"].forEach(d => {
-        draftConfig.routes[`${origin}_${mode}_${d}`] = cloneConfig(src);
-      });
-      alert(`Rute ${origin.toUpperCase()} (${mode === "alert" ? "Alih Rute" : "Normal"}) berhasil disamakan ke semua 3 klaster tujuan!`);
+    document.getElementById("inRouteType").addEventListener("change", renderEditorMapLayers);
+    document.getElementById("inRouteAntiUTurn").addEventListener("change", renderEditorMapLayers);
+
+    document.getElementById("btnSaveRoute").addEventListener("click", () => {
+      const name = document.getElementById("inRouteName").value.trim();
+      if (!name) return alert("Isi Nama Rute terlebih dahulu!");
+      if (edDraftWaypoints.length < 2) return alert("Klik minimal 2 titik di peta (Titik Awal hingga Titik Tujuan)!");
+
+      const payload = {
+        id: edEditingRouteId || ("rt_" + Date.now()),
+        name,
+        destId: document.getElementById("inRouteDestId").value,
+        type: document.getElementById("inRouteType").value,
+        antiUTurn: document.getElementById("inRouteAntiUTurn").checked,
+        waypoints: cloneObj(edDraftWaypoints),
+        note: document.getElementById("inRouteNote").value.trim()
+      };
+
+      if (edEditingRouteId) {
+        const idx = appState.routes.findIndex(r => r.id === edEditingRouteId);
+        if (idx >= 0) appState.routes[idx] = payload;
+      } else {
+        appState.routes.push(payload);
+      }
+
+      saveAppState();
+      resetRouteForm();
+      renderSettingWorkspace();
     });
 
-    document.getElementById("btnSaveRouteSettings").addEventListener("click", () => {
-      routeConfig = cloneConfig(draftConfig);
-      nodeCoordinates = routeConfig.nodes;
-      try { localStorage.setItem(ROUTE_STORAGE_KEY, JSON.stringify(routeConfig)); } catch (e) {}
-      closeRouteSettings();
-      updateDashboard();
+    document.getElementById("btnCancelEditRoute").addEventListener("click", () => {
+      resetRouteForm();
+      renderSettingWorkspace();
     });
 
-    document.getElementById("btnCopyConfig").addEventListener("click", async () => {
-      const jsonStr = JSON.stringify(draftConfig, null, 2);
+    // JSON Export / Import / Reset
+    document.getElementById("btnCopyJson").addEventListener("click", async () => {
+      const txt = JSON.stringify(appState, null, 2);
       try {
-        await navigator.clipboard.writeText(jsonStr);
-        alert("JSON Konfigurasi Rute berhasil disalin ke clipboard! Bisa langsung dipaste untuk ditanam permanen ke index.html.");
+        await navigator.clipboard.writeText(txt);
+        alert("JSON berhasil disalin! Bisa langsung dikirim ke chat untuk ditanam permanen di GitHub Pages.");
       } catch (e) {
-        prompt("Salin JSON Konfigurasi Rute di bawah ini:", jsonStr);
+        prompt("Salin JSON konfigurasi di bawah ini:", txt);
       }
     });
 
-    document.getElementById("btnImportConfig").addEventListener("click", () => {
-      const raw = prompt("Tempel (paste) JSON Konfigurasi Rute di sini:");
+    document.getElementById("btnImportJson").addEventListener("click", () => {
+      const raw = prompt("Tempel (paste) JSON konfigurasi Setting Rute di sini:");
       if (!raw) return;
       try {
         const parsed = JSON.parse(raw);
-        if (parsed.nodes && parsed.routes) {
-          draftConfig = {
-            nodes: Object.assign({}, cloneConfig(DEFAULT_ROUTE_CONFIG.nodes), parsed.nodes),
-            routes: Object.assign({}, cloneConfig(DEFAULT_ROUTE_CONFIG.routes), parsed.routes)
-          };
-          renderEditorAll();
-          alert("Konfigurasi JSON berhasil dimuat! Klik 'Simpan & Terapkan' untuk mengaktifkan di Dashboard.");
+        if (Array.isArray(parsed.observations) && Array.isArray(parsed.destinations) && Array.isArray(parsed.routes)) {
+          appState = parsed;
+          saveAppState();
+          resetRouteForm();
+          renderSettingWorkspace();
+          alert("Konfigurasi JSON berhasil dimuat!");
         } else {
-          alert("Format JSON tidak valid (harus memiliki properti nodes dan routes).");
+          alert("Format JSON tidak valid.");
         }
       } catch (err) {
-        alert("Gagal membaca JSON: " + err.message);
+        alert("Error membaca JSON: " + err.message);
       }
     });
 
-    document.getElementById("btnResetConfig").addEventListener("click", () => {
-      if (confirm("Kembalikan semua titik observasi dan rute ke pengaturan default?")) {
-        draftConfig = cloneConfig(DEFAULT_ROUTE_CONFIG);
-        localStorage.removeItem(ROUTE_STORAGE_KEY);
-        renderEditorAll();
+    document.getElementById("btnResetDefault").addEventListener("click", () => {
+      if (confirm("Kembalikan semua Titik Observasi, Tujuan, dan Rute ke pengaturan awal?")) {
+        appState = cloneObj(DEFAULT_STATE);
+        localStorage.removeItem(STORAGE_KEY_V2);
+        resetRouteForm();
+        renderSettingWorkspace();
       }
     });
 
-    // RUN ON LOAD
+    // 8. INIT ON LOAD
     window.addEventListener("DOMContentLoaded", () => {
-      initLeafletMap();
+      initDashboardMap();
       initIspuTrendChart();
+      syncDashboardRouteSelectors();
       updateDashboard();
     });
   </script>
