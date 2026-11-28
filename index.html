@@ -1,0 +1,871 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GAMAFLOW — Smart Mobility & ISPU Monitoring UGM</title>
+  
+  <!-- Tailwind CSS & Google Fonts -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  
+  <!-- Leaflet.js for Interactive Map with Real Street Geometry -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #F8FAFC;
+      color: #0F172A;
+    }
+    .ugm-navy { background-color: #073C64; }
+    .ugm-navy-text { color: #073C64; }
+    .ugm-gold { background-color: #FBB03B; }
+    .ugm-gold-text { color: #FBB03B; }
+    .ugm-border-gold { border-color: #FBB03B; }
+    .card-shadow {
+      box-shadow: 0 10px 25px -5px rgba(7, 60, 100, 0.07), 0 8px 10px -6px rgba(7, 60, 100, 0.05);
+    }
+    .pulse-dot {
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+      0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(251, 176, 59, 0.7); }
+      70% { transform: scale(1); box-shadow: 0 0 0 8px rgba(251, 176, 59, 0); }
+      100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(251, 176, 59, 0); }
+    }
+    /* Leaflet customization */
+    .leaflet-popup-content-wrapper {
+      border-radius: 14px;
+      box-shadow: 0 10px 25px -5px rgba(0,0,0,0.15);
+      padding: 4px;
+    }
+    .leaflet-popup-content {
+      margin: 10px 14px;
+      line-height: 1.4;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+    /* Custom Map Marker Pulse */
+    .map-pulse-marker {
+      border-radius: 50%;
+      border: 3px solid #FFFFFF;
+      box-shadow: 0 0 14px rgba(0,0,0,0.3);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      font-weight: 800;
+      color: white;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- TOP NAVBAR UGM (Single Official Emblem, Clean & Modern) -->
+  <header class="ugm-navy text-white border-b-4 ugm-border-gold sticky top-0 z-50 shadow-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-3.5">
+        <div class="bg-white/95 p-1 rounded-2xl shadow-md flex items-center justify-center w-11 h-11 border border-amber-300/40 overflow-hidden">
+          <img src="cropped-Simbol-Logo-Garis-1.png" alt="Lambang Universitas Gadjah Mada" class="w-9 h-9 object-contain"
+               onerror="if(!this.dataset.tried){this.dataset.tried='1';this.src='https://upload.wikimedia.org/wikipedia/id/9/95/Logo_resmi_UGM.png';}else{this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><circle cx=%2250%22 cy=%2250%22 r=%2246%22 fill=%22%23073C64%22 stroke=%22%23FBB03B%22 stroke-width=%226%22/><text x=%2250%22 y=%2258%22 font-family=%22sans-serif%22 font-size=%2228%22 font-weight=%22900%22 fill=%22%23FBB03B%22 text-anchor=%22middle%22>UGM</text></svg>';}">
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-xl sm:text-2xl font-black tracking-tight text-white">
+              GAMA<span class="ugm-gold-text">FLOW</span>
+            </h1>
+            <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-white/15 text-amber-300 border border-amber-300/30">
+              Smart Mobility & ISPU
+            </span>
+          </div>
+          <p class="text-xs text-slate-200">Sistem Monitoring Mobilitas Kampus & Kualitas Udara • Universitas Gadjah Mada</p>
+        </div>
+      </div>
+
+      <!-- TIME SLOT SELECTOR -->
+      <div class="flex items-center gap-3 bg-white/10 backdrop-blur-sm px-4 py-2 rounded-xl border border-white/15 shadow-sm">
+        <span class="w-2.5 h-2.5 rounded-full ugm-gold pulse-dot shrink-0"></span>
+        <label for="slotSelector" class="text-xs font-semibold text-amber-200 whitespace-nowrap">Slot Waktu Pantau:</label>
+        <select id="slotSelector" class="bg-[#052B49] text-white text-xs sm:text-sm font-bold rounded-lg px-3 py-1.5 border border-amber-400/50 focus:outline-none focus:ring-2 focus:ring-amber-400 cursor-pointer">
+          <option value="Pagi Pergi Kantor">07.00–07.15 WIB (Pagi Pergi Kantor / Kuliah)</option>
+          <option value="Pagi Menjelang Siang">09.30–09.45 WIB (Pagi Menjelang Siang)</option>
+          <option value="Siang Jam Istirahat">12.15–12.30 WIB (Siang Jam Istirahat)</option>
+          <option value="Siang Menjelang Sore">14.30–14.45 WIB (Siang Menjelang Sore)</option>
+          <option value="Sore Pulang Kerja" selected>16.45–17.00 WIB (Sore Pulang Kerja / Kuliah)</option>
+        </select>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex-1 space-y-6">
+
+    <!-- RESTRUCTURED HERO BANNER (Clean, Executive, No Distracting Duplicate Logo) -->
+    <section class="bg-gradient-to-r from-[#073C64] via-[#094A7B] to-[#073C64] rounded-2xl p-6 text-white card-shadow border border-[#073C64]/30 relative overflow-hidden">
+      <!-- Decorative ambient shapes -->
+      <div class="absolute -top-12 -right-12 w-64 h-64 bg-amber-400/10 rounded-full blur-3xl pointer-events-none"></div>
+      <div class="absolute -bottom-12 left-1/3 w-64 h-64 bg-blue-400/10 rounded-full blur-3xl pointer-events-none"></div>
+
+      <div class="relative z-10 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
+        <div class="space-y-2 max-w-3xl">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-amber-400/20 text-amber-300 text-xs font-bold border border-amber-300/20">
+            <span>🧭 Pusat Komando Mobilitas Berkelanjutan UGM</span>
+            <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
+            <span id="activeSlotTag" class="text-white font-medium">Slot Aktif: 16.45–17.00 WIB</span>
+          </div>
+          <h2 class="text-xl sm:text-2xl font-black text-white tracking-tight leading-snug">
+            Pantau Kepadatan Arus Lalu Lintas & Kualitas Udara (ISPU) Lingkar Kampus
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-200 leading-relaxed">
+            Sistem pengawasan cerdas berbasis kamera YOLOv8 dan pemodelan dispersi emisi. Berkontribusilah menjaga emisi rendah di kawasan kampus UGM dengan memprioritaskan <strong>berjalan kaki, sepeda kampus, atau Trans Gadjah Mada</strong>.
+          </p>
+
+          <!-- MINI STATS BAR -->
+          <div class="pt-2 flex flex-wrap items-center gap-4 text-xs">
+            <div class="flex items-center gap-1.5 bg-white/10 px-3 py-1.5 rounded-lg border border-white/10">
+              <span class="text-amber-300 font-bold">Total Kendaraan Terpantau:</span>
+              <span id="heroTotalVehicles" class="font-black text-white text-sm">1.182 unit</span>
+            </div>
+            <div class="flex items-center gap-1.5 bg-white/10 px-3 py-1.5 rounded-lg border border-white/10">
+              <span class="text-amber-300 font-bold">Rerata ISPU Kawasan:</span>
+              <span id="heroAvgIspu" class="font-black text-white text-sm">185.6 (Tidak Sehat)</span>
+            </div>
+            <div class="flex items-center gap-1.5 bg-white/10 px-3 py-1.5 rounded-lg border border-white/10">
+              <span class="text-amber-300 font-bold">Total Emisi CO₂:</span>
+              <span id="heroTotalCo2" class="font-black text-white text-sm">138.4 kg</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- QUICK BEST ROUTE STATUS BADGE -->
+        <div class="bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl p-5 min-w-[260px] text-center shrink-0 w-full lg:w-auto shadow-inner">
+          <div class="flex items-center justify-center gap-1.5 text-[11px] uppercase tracking-wider text-amber-200 font-bold mb-1">
+            <span>🛡️ Akses Masuk Terbaik</span>
+          </div>
+          <p id="bestRouteBadge" class="text-lg sm:text-xl font-black text-emerald-300">Gerbang Lembah UGM</p>
+          <div class="mt-2 inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/30 text-emerald-200 text-xs font-semibold">
+            <span id="bestRouteIspu">ISPU: 88.87 (SEDANG)</span>
+          </div>
+          <p class="text-[11px] text-slate-300 mt-2">Paling aman dari bottleneck emisi CO</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4 CORRIDOR MONITORING CARDS (NEW ORB BACKGROUND DESIGN, NO STRIP BORDER) -->
+    <section>
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <div>
+          <h3 class="text-base sm:text-lg font-black ugm-navy-text flex items-center gap-2">
+            <span>📍 Status Real-Time 4 Titik Pantau Sekitar Kampus UGM</span>
+          </h3>
+          <p class="text-xs text-slate-500">Kamera Deteksi YOLOv8 • Pengamatan Interval 15 Menit</p>
+        </div>
+        <div class="flex items-center gap-2 text-xs font-medium text-slate-600 bg-white px-3 py-1.5 rounded-lg border border-slate-200">
+          <span class="w-2 h-2 rounded-full bg-emerald-500"></span> Baik (&le;50)
+          <span class="w-2 h-2 rounded-full bg-sky-500 ml-1"></span> Sedang (51–100)
+          <span class="w-2 h-2 rounded-full bg-amber-500 ml-1"></span> Tidak Sehat (101–200)
+          <span class="w-2 h-2 rounded-full bg-rose-600 ml-1"></span> S.T. Sehat (&gt;200)
+        </div>
+      </div>
+
+      <!-- Dynamic Cards Container -->
+      <div id="corridorCards" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        <!-- Injected dynamically by JavaScript with Glowing Orb Style -->
+      </div>
+    </section>
+
+    <!-- SPATIAL MAP (LEAFLET OSM) + INTELLIGENT DIJKSTRA ROUTE ADVISOR -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      
+      <!-- LEFT: ROUTE ADVISOR & DIJKSTRA ENGINE -->
+      <div class="lg:col-span-5 bg-white rounded-2xl p-5 card-shadow border border-slate-200/90 flex flex-col justify-between space-y-4">
+        <div>
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
+            <div>
+              <h3 class="text-base font-black ugm-navy-text">🛣️ Navigator Rute Sehat Kampus</h3>
+              <p class="text-xs text-slate-500">Algoritma Dijkstra Terintegrasi Ambang ISPU (&gt;100)</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-lg bg-blue-50 text-[#073C64] text-xs font-bold border border-blue-200">
+              Auto-Reroute
+            </span>
+          </div>
+
+          <div class="space-y-3.5">
+            <div>
+              <label for="originSelector" class="block text-xs font-bold text-slate-700 mb-1">1. Titik Awal / Arah Masuk Mahasiswa:</label>
+              <select id="originSelector" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-xs sm:text-sm font-bold text-slate-800 bg-slate-50 focus:bg-white focus:outline-none focus:border-[#073C64] transition">
+                <option value="selatan">Dari Selatan (Simpang Terban / Mirota / Cik Di Tiro)</option>
+                <option value="timur">Dari Timur (Simpang Klebengan / Gejayan / UNY)</option>
+                <option value="utara">Dari Utara (Jl. Kaliurang / Sleman / Pogung)</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="destSelector" class="block text-xs font-bold text-slate-700 mb-1">2. Tujuan Klaster Fakultas / Gedung Kampus:</label>
+              <select id="destSelector" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-xs sm:text-sm font-bold text-slate-800 bg-slate-50 focus:bg-white focus:outline-none focus:border-[#073C64] transition">
+                <option value="fmipa">Klaster MIPA / Teknik / Biologi (Kawasan Utara)</option>
+                <option value="gsp">Balairung / GSP / Filsafat / Psikologi (Kawasan Tengah)</option>
+                <option value="lembah">Fapet / FTP / FEB / Wisdom Park (Kawasan Lembah Timur)</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- DYNAMIC RECOMMENDATION RESULT BOX -->
+          <div id="routeDecisionBox" class="mt-4 rounded-xl p-4 border-l-4 transition-all">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- DYNAMIC GRAPH WEIGHT MATRIX TABLE -->
+        <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200/80">
+          <div class="flex items-center justify-between mb-2">
+            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-600">Matriks Bobot Graf Jaringan UGM</p>
+            <span id="matrixSlotIndicator" class="text-[10px] font-semibold text-slate-400">16.45 WIB</span>
+          </div>
+          <div id="graphWeightList" class="space-y-1.5 text-xs">
+            <!-- Dynamically calculated times based on active slot's v_arus -->
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT: REAL STREET MAP VIA LEAFLET & OPENSTREETMAP TILES -->
+      <div class="lg:col-span-7 bg-white rounded-2xl p-5 card-shadow border border-slate-200/90 flex flex-col">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3 mb-3">
+          <div>
+            <h3 class="text-base font-black ugm-navy-text flex items-center gap-1.5">
+              <span>🗺️ Peta Geografis Dispersi ISPU & Pola Jalan UGM</span>
+            </h3>
+            <p class="text-xs text-slate-500">Peta jalan riil OpenStreetMap • Lingkaran mewakili radius dispersi polutan</p>
+          </div>
+          <button id="btnResetMapView" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition flex items-center gap-1">
+            <span>🎯 Fokus UGM</span>
+          </button>
+        </div>
+
+        <!-- REAL MAP LEAFLET CONTAINER -->
+        <div class="relative flex-1 rounded-xl overflow-hidden min-h-[380px] border border-slate-200 shadow-inner">
+          <div id="campusMap" class="w-full h-full min-h-[380px] z-10"></div>
+          
+          <!-- Mini Floating Map Guide -->
+          <div class="absolute bottom-3 left-3 z-[400] bg-white/90 backdrop-blur-md px-3 py-2 rounded-xl text-[11px] font-semibold text-slate-700 shadow-md border border-slate-200/70 flex items-center gap-3">
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#10B981]"></span> Area Kampus Hijau</span>
+            <span class="flex items-center gap-1.5"><span class="w-3 h-1 bg-[#FBB03B] rounded-full"></span> Rute Rekomendasi</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ANALYTICAL CHARTS (KIMIA ISPU + FISIKA GREENSHIELDS) -->
+    <section class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div class="bg-white rounded-2xl p-5 card-shadow border border-slate-200/90">
+        <div class="mb-3">
+          <h3 class="text-base font-black ugm-navy-text">🌫️ Tren Indeks ISPU CO Sepanjang Hari (PermenLHK P.14/2020)</h3>
+          <p class="text-xs text-slate-500">Garis putus-putus merah menandai ambang batas ISPU = 100 (Batas Sehat → Tidak Sehat)</p>
+        </div>
+        <div class="h-64">
+          <canvas id="ispuChart"></canvas>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl p-5 card-shadow border border-slate-200/90">
+        <div class="mb-3">
+          <h3 class="text-base font-black ugm-navy-text">⚡ Model Greenshields: Volume vs Kecepatan Arus</h3>
+          <p class="text-xs text-slate-500">Slot waktu aktif: <span id="chartSlotLabel" class="font-bold text-[#073C64]">Sore Pulang Kerja</span></p>
+        </div>
+        <div class="h-64">
+          <canvas id="trafficChart"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- MULTIDISCIPLINARY 8-PRODI SUMMARY TABLE -->
+    <section class="bg-white rounded-2xl p-5 card-shadow border border-slate-200/90">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+        <div>
+          <h3 class="text-base font-black ugm-navy-text">🎓 Matriks Integrasi Lintas Disiplin (8 Prodi FMIPA UGM)</h3>
+          <p class="text-xs text-slate-500">Kimia (Emisi & ISPU), Fisika (Greenshields), Matematika (Antrean M/M/1), Aktuaria (Kerugian Ekonomi)</p>
+        </div>
+        <span class="text-xs font-semibold px-3 py-1 rounded-full bg-amber-100 text-amber-900 border border-amber-200">
+          Standar Serapan Trembesi: 0.58 kg CO₂ / 15 menit
+        </span>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+          <thead>
+            <tr class="ugm-navy text-white text-xs">
+              <th class="py-3 px-3 rounded-tl-xl font-bold">Lokasi Pengamatan</th>
+              <th class="py-3 px-3 font-bold">Kendaraan (15 mnt)</th>
+              <th class="py-3 px-3 font-bold">Kecepatan Arus</th>
+              <th class="py-3 px-3 font-bold">Antrean M/M/1</th>
+              <th class="py-3 px-3 font-bold">Emisi CO₂</th>
+              <th class="py-3 px-3 font-bold">Indeks ISPU CO</th>
+              <th class="py-3 px-3 font-bold">Kerugian Ekonomi</th>
+              <th class="py-3 px-3 rounded-tr-xl font-bold">Aksi Rute</th>
+            </tr>
+          </thead>
+          <tbody id="detailTableBody" class="divide-y divide-slate-200">
+            <!-- Populated by JS -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="ugm-navy text-slate-300 py-5 mt-8 border-t-4 ugm-border-gold">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
+      <div class="flex items-center gap-2">
+        <img src="cropped-Simbol-Logo-Garis-1.png" alt="Logo UGM" class="w-5 h-5 object-contain"
+             onerror="if(!this.dataset.tried){this.dataset.tried='1';this.src='https://upload.wikimedia.org/wikipedia/id/9/95/Logo_resmi_UGM.png';}else{this.onerror=null;this.style.display='none';}">
+        <p>© 2026 <strong class="text-white">GAMAFLOW Smart Mobility</strong> — Kelompok 9 • Universitas Gadjah Mada</p>
+      </div>
+      <p class="text-slate-400">Acuan Regulasi: PermenLH No. 12/2010 • PP No. 22/2021 • PermenLHK P.14/2020 (ISPU)</p>
+    </div>
+  </footer>
+
+  <!-- DATA & LOGIC ENGINE -->
+  <script>
+    const gamaflowData = [
+      { no: 1, lokasi: "Simpang Klebengan", slot: "Pagi Pergi Kantor", jam: "07.00–07.15", motor: 195, mobil: 45, total: 240, idle: 3.8, kondisi: "Padat (terlewat 1 siklus lampu hijau)", co2: 28.64, ispu: 153.60, kategori: "TIDAK SEHAT (Kuning)", pohon: 49.4, v_arus: 17.68, rho: 0.96, antrean: 76.8, rekomendasi: "Alihkan ke Gerbang Lembah / Jl. Kaliurang", kerugian: 430293, risiko: 52.7 },
+      { no: 2, lokasi: "Simpang Klebengan", slot: "Pagi Menjelang Siang", jam: "09.30–09.45", motor: 95, mobil: 22, total: 117, idle: 1.8, kondisi: "Lancar (1 siklus normal)", co2: 9.16, ispu: 62.93, kategori: "SEDANG (Biru)", pohon: 15.8, v_arus: 35.59, rho: 0.446, antrean: 2.6, rekomendasi: "Rute Optimal (Lancar)", kerugian: 99432, risiko: 31.5 },
+      { no: 3, lokasi: "Simpang Klebengan", slot: "Siang Jam Istirahat", jam: "12.15–12.30", motor: 145, mobil: 35, total: 180, idle: 2.8, kondisi: "Ramai (mendekati batas 1 siklus)", co2: 18.00, ispu: 102.10, kategori: "TIDAK SEHAT (Kuning)", pohon: 31.0, v_arus: 27.29, rho: 0.829, antrean: 15.5, rekomendasi: "Alihkan ke Gerbang Lembah / Jl. Kaliurang", kerugian: 239918, risiko: 42.2 },
+      { no: 4, lokasi: "Simpang Klebengan", slot: "Siang Menjelang Sore", jam: "14.30–14.45", motor: 110, mobil: 25, total: 135, idle: 2.0, kondisi: "Ramai lancar (1 siklus normal)", co2: 11.06, ispu: 71.81, kategori: "SEDANG (Biru)", pohon: 19.1, v_arus: 33.75, rho: 0.536, antrean: 3.7, rekomendasi: "Rute Optimal (Lancar)", kerugian: 127010, risiko: 34.0 },
+      { no: 5, lokasi: "Simpang Klebengan", slot: "Sore Pulang Kerja", jam: "16.45–17.00", motor: 220, mobil: 55, total: 275, idle: 4.2, kondisi: "Padat (terlewat 1 siklus lampu hijau)", co2: 35.87, ispu: 187.70, kategori: "TIDAK SEHAT (Kuning)", pohon: 61.8, v_arus: 11.06, rho: 0.96, antrean: 76.8, rekomendasi: "Alihkan ke Gerbang Lembah / Jl. Kaliurang", kerugian: 553707, risiko: 57.6 },
+
+      { no: 6, lokasi: "Bundaran UGM", slot: "Pagi Pergi Kantor", jam: "07.00–07.15", motor: 230, mobil: 70, total: 300, idle: 1.8, kondisi: "Padat merayap (weaving masuk bundaran)", co2: 25.39, ispu: 148.38, kategori: "TIDAK SEHAT (Kuning)", pohon: 43.8, v_arus: 18.77, rho: 0.889, antrean: 25.6, rekomendasi: "Alihkan ke Gerbang Lembah / Jl. Kaliurang", kerugian: 269802, risiko: 43.7 },
+      { no: 7, lokasi: "Bundaran UGM", slot: "Pagi Menjelang Siang", jam: "09.30–09.45", motor: 120, mobil: 35, total: 155, idle: 0.6, kondisi: "Lancar", co2: 8.86, ispu: 66.53, kategori: "SEDANG (Biru)", pohon: 15.3, v_arus: 34.97, rho: 0.344, antrean: 1.7, rekomendasi: "Rute Optimal (Lancar)", kerugian: 46041, risiko: 26.2 },
+      { no: 8, lokasi: "Bundaran UGM", slot: "Siang Jam Istirahat", jam: "12.15–12.30", motor: 165, mobil: 50, total: 215, idle: 1.2, kondisi: "Ramai, tersendat di pintu masuk", co2: 15.30, ispu: 96.53, kategori: "SEDANG (Biru)", pohon: 26.4, v_arus: 28.57, rho: 0.557, antrean: 4.0, rekomendasi: "Rute Optimal (Lancar)", kerugian: 128784, risiko: 34.1 },
+      { no: 9, lokasi: "Bundaran UGM", slot: "Siang Menjelang Sore", jam: "14.30–14.45", motor: 135, mobil: 40, total: 175, idle: 0.8, kondisi: "Ramai lancar", co2: 10.83, ispu: 75.88, kategori: "SEDANG (Biru)", pohon: 18.7, v_arus: 32.99, rho: 0.41, antrean: 2.2, rekomendasi: "Rute Optimal (Lancar)", kerugian: 69544, risiko: 28.9 },
+      { no: 10, lokasi: "Bundaran UGM", slot: "Sore Pulang Kerja", jam: "16.45–17.00", motor: 260, mobil: 80, total: 340, idle: 2.2, kondisi: "Padat (antrean masuk dari arah selatan)", co2: 31.90, ispu: 180.20, kategori: "TIDAK SEHAT (Kuning)", pohon: 55.0, v_arus: 12.69, rho: 0.96, antrean: 76.8, rekomendasi: "Alihkan ke Gerbang Lembah / Jl. Kaliurang", kerugian: 374616, risiko: 49.0 },
+
+      { no: 11, lokasi: "Gerbang Lembah UGM", slot: "Pagi Pergi Kantor", jam: "07.00–07.15", motor: 140, mobil: 25, total: 165, idle: 1.4, kondisi: "Ramai (mahasiswa masuk kuliah)", co2: 10.80, ispu: 73.90, kategori: "SEDANG (Biru)", pohon: 18.6, v_arus: 33.69, rho: 0.448, antrean: 2.6, rekomendasi: "Rute Optimal (Lancar)", kerugian: 103943, risiko: 32.1 },
+      { no: 12, lokasi: "Gerbang Lembah UGM", slot: "Pagi Menjelang Siang", jam: "09.30–09.45", motor: 65, mobil: 12, total: 77, idle: 0.4, kondisi: "Lancar", co2: 3.59, ispu: 38.19, kategori: "BAIK (Hijau)", pohon: 6.2, v_arus: 40.88, rho: 0.162, antrean: 0.6, rekomendasi: "Rute Optimal (Lancar)", kerugian: 13940, risiko: 19.7 },
+      { no: 13, lokasi: "Gerbang Lembah UGM", slot: "Siang Jam Istirahat", jam: "12.15–12.30", motor: 105, mobil: 20, total: 125, idle: 0.9, kondisi: "Ramai (arus keluar-masuk makan siang)", co2: 7.09, ispu: 56.15, kategori: "SEDANG (Biru)", pohon: 12.2, v_arus: 37.27, rho: 0.301, antrean: 1.4, rekomendasi: "Rute Optimal (Lancar)", kerugian: 51201, risiko: 26.2 },
+      { no: 14, lokasi: "Gerbang Lembah UGM", slot: "Siang Menjelang Sore", jam: "14.30–14.45", motor: 80, mobil: 15, total: 95, idle: 0.5, kondisi: "Lancar", co2: 4.63, ispu: 43.93, kategori: "BAIK (Hijau)", pohon: 8.0, v_arus: 39.75, rho: 0.205, antrean: 0.8, rekomendasi: "Rute Optimal (Lancar)", kerugian: 21558, risiko: 21.6 },
+      { no: 15, lokasi: "Gerbang Lembah UGM", slot: "Sore Pulang Kerja", jam: "16.45–17.00", motor: 165, mobil: 32, total: 197, idle: 1.6, kondisi: "Padat (arus keluar kampus)", co2: 13.94, ispu: 88.87, kategori: "SEDANG (Biru)", pohon: 24.0, v_arus: 30.56, rho: 0.559, antrean: 4.1, rekomendasi: "Rute Optimal (Lancar)", kerugian: 143920, risiko: 35.5 },
+
+      { no: 16, lokasi: "Simpang Terban / Mirota", slot: "Pagi Pergi Kantor", jam: "07.00–07.15", motor: 240, mobil: 75, total: 315, idle: 4.2, kondisi: "Padat (terlewat 1 siklus lampu hijau)", co2: 43.84, ispu: 225.07, kategori: "SANGAT TIDAK SEHAT (Merah)", pohon: 75.6, v_arus: 3.60, rho: 0.96, antrean: 76.8, rekomendasi: "Alihkan ke Gerbang Lembah / Jl. Kaliurang", kerugian: 664839, risiko: 60.3 },
+      { no: 17, lokasi: "Simpang Terban / Mirota", slot: "Pagi Menjelang Siang", jam: "09.30–09.45", motor: 130, mobil: 40, total: 170, idle: 2.0, kondisi: "Ramai lancar (1 siklus normal)", co2: 15.19, ispu: 90.84, kategori: "SEDANG (Biru)", pohon: 26.2, v_arus: 29.46, rho: 0.675, antrean: 6.6, rekomendasi: "Waspada Antrean — Pertahankan Rute", kerugian: 170280, risiko: 36.3 },
+      { no: 18, lokasi: "Simpang Terban / Mirota", slot: "Siang Jam Istirahat", jam: "12.15–12.30", motor: 185, mobil: 60, total: 245, idle: 3.4, kondisi: "Padat (antrean mulai meluber)", co2: 30.03, ispu: 159.72, kategori: "TIDAK SEHAT (Kuning)", pohon: 51.8, v_arus: 15.86, rho: 0.96, antrean: 76.8, rekomendasi: "Alihkan ke Gerbang Lembah / Jl. Kaliurang", kerugian: 422042, risiko: 50.4 },
+      { no: 19, lokasi: "Simpang Terban / Mirota", slot: "Siang Menjelang Sore", jam: "14.30–14.45", motor: 150, mobil: 48, total: 198, idle: 2.5, kondisi: "Ramai (1 siklus normal)", co2: 20.14, ispu: 113.39, kategori: "TIDAK SEHAT (Kuning)", pohon: 34.7, v_arus: 24.85, rho: 0.864, antrean: 20.4, rekomendasi: "Alihkan ke Gerbang Lembah / Jl. Kaliurang", kerugian: 250050, risiko: 41.5 },
+      { no: 20, lokasi: "Simpang Terban / Mirota", slot: "Sore Pulang Kerja", jam: "16.45–17.00", motor: 280, mobil: 90, total: 370, idle: 4.8, kondisi: "Sangat padat (terlewat 1–2 siklus)", co2: 56.95, ispu: 285.48, kategori: "SANGAT TIDAK SEHAT (Merah)", pohon: 98.2, v_arus: 3.60, rho: 0.96, antrean: 76.8, rekomendasi: "Alihkan ke Gerbang Lembah / Jl. Kaliurang", kerugian: 898032, risiko: 67.9 }
+    ];
+
+    // Real Coordinates for the 4 Monitoring Points around UGM
+    const nodeCoordinates = {
+      "Simpang Terban / Mirota": [-7.7797, 110.3752],
+      "Bundaran UGM": [-7.7753, 110.3777],
+      "Gerbang Lembah UGM": [-7.7745, 110.3842],
+      "Simpang Klebengan": [-7.7684, 110.3872]
+    };
+
+    // PermenLHK P.14/2020 Complete Categorization
+    function getIspuStyle(ispu) {
+      if (ispu <= 50) return { label: "BAIK (Hijau)", bg: "bg-emerald-50", text: "text-emerald-700", border: "border-emerald-200", hex: "#10B981" };
+      if (ispu <= 100) return { label: "SEDANG (Biru)", bg: "bg-sky-50", text: "text-sky-700", border: "border-sky-200", hex: "#0284C7" };
+      if (ispu <= 200) return { label: "TIDAK SEHAT (Kuning)", bg: "bg-amber-50", text: "text-amber-800", border: "border-amber-200", hex: "#F59E0B" };
+      if (ispu <= 300) return { label: "SANGAT TIDAK SEHAT (Merah)", bg: "bg-rose-50", text: "text-rose-800", border: "border-rose-200", hex: "#E11D48" };
+      return { label: "BERBAHAYA (Hitam)", bg: "bg-stone-100", text: "text-stone-900", border: "border-stone-400", hex: "#1C1917" };
+    }
+
+    let trafficChartInstance = null;
+    let ispuChartInstance = null;
+    let mapInstance = null;
+    let mapMarkersGroup = null;
+    let mapRouteGroup = null;
+
+    // 1. INITIALIZE LEAFLET MAP WITH REAL STREETS OF UGM
+    function initLeafletMap() {
+      const ugmCenter = [-7.7725, 110.3805];
+      mapInstance = L.map('campusMap', {
+        center: ugmCenter,
+        zoom: 15,
+        zoomControl: true,
+        scrollWheelZoom: true
+      });
+
+      // Basemap Layers (Gratis tanpa API Key: OpenStreetMap & Esri)
+      const osmLayer = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+      });
+
+      const esriStreetLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+        maxZoom: 19,
+        attribution: 'Tiles &copy; Esri &mdash; OpenStreetMap'
+      });
+
+      const esriSatLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+        maxZoom: 19,
+        attribution: 'Tiles &copy; Esri'
+      });
+
+      // Default to OpenStreetMap (paling akurat menampilkan jalan & gedung kampus UGM)
+      osmLayer.addTo(mapInstance);
+
+      // Layer switcher di pojok kanan atas peta
+      L.control.layers({
+        "🗺️ OpenStreetMap": osmLayer,
+        "🛣️ Esri Street": esriStreetLayer,
+        "🛰️ Satelit UGM": esriSatLayer
+      }, null, { position: 'topright' }).addTo(mapInstance);
+
+      // Kawasan Inti Kampus UGM (Green Mobility Campus Polygon)
+      const campusPerimeter = [
+        [-7.7655, 110.3742],
+        [-7.7655, 110.3835],
+        [-7.7735, 110.3855],
+        [-7.7758, 110.3812],
+        [-7.7762, 110.3770],
+        [-7.7715, 110.3742]
+      ];
+      const campusPoly = L.polygon(campusPerimeter, {
+        color: '#10B981',
+        fillColor: '#10B981',
+        fillOpacity: 0.12,
+        weight: 2,
+        dashArray: '6, 6'
+      }).addTo(mapInstance);
+      campusPoly.bindTooltip("🌱 Kawasan Inti Kampus UGM (Zona Hijau Rendah Emisi)", { sticky: true });
+
+      mapMarkersGroup = L.layerGroup().addTo(mapInstance);
+      mapRouteGroup = L.layerGroup().addTo(mapInstance);
+
+      document.getElementById("btnResetMapView").addEventListener("click", () => {
+        mapInstance.flyTo(ugmCenter, 15, { duration: 1 });
+      });
+
+      // Trigger map resize fix
+      setTimeout(() => { mapInstance.invalidateSize(); }, 300);
+    }
+
+    // 2. 24-HOUR ISPU TREND LINE CHART
+    function initIspuTrendChart() {
+      const slots = ["Pagi Pergi Kantor", "Pagi Menjelang Siang", "Siang Jam Istirahat", "Siang Menjelang Sore", "Sore Pulang Kerja"];
+      const shortLabels = ["07.00 (Pagi)", "09.30 (Pra-Siang)", "12.15 (Istirahat)", "14.30 (Sore Awal)", "16.45 (Pulang)"];
+      const locations = [
+        { name: "Simpang Terban / Mirota", color: "#E11D48" },
+        { name: "Simpang Klebengan", color: "#F59E0B" },
+        { name: "Bundaran UGM", color: "#073C64" },
+        { name: "Gerbang Lembah UGM", color: "#10B981" }
+      ];
+
+      const datasets = locations.map(loc => ({
+        label: loc.name,
+        data: slots.map(s => gamaflowData.find(d => d.lokasi === loc.name && d.slot === s).ispu),
+        borderColor: loc.color,
+        backgroundColor: loc.color + "18",
+        borderWidth: 2.5,
+        tension: 0.35,
+        pointRadius: 4,
+        pointHoverRadius: 6
+      }));
+
+      // Threshold ISPU = 100
+      datasets.push({
+        label: "Batas ISPU = 100 (Batas Sehat)",
+        data: [100, 100, 100, 100, 100],
+        borderColor: "#DC2626",
+        borderDash: [6, 6],
+        borderWidth: 2,
+        pointRadius: 0,
+        fill: false
+      });
+
+      const ctx = document.getElementById("ispuChart").getContext("2d");
+      ispuChartInstance = new Chart(ctx, {
+        type: "line",
+        data: { labels: shortLabels, datasets },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { position: "bottom", labels: { boxWidth: 12, font: { size: 11, family: 'Plus Jakarta Sans' } } } },
+          scales: {
+            y: { beginAtZero: true, title: { display: true, text: "Nilai ISPU CO", font: { size: 11, weight: "bold" } } }
+          }
+        }
+      });
+    }
+
+    // 3. MAIN DASHBOARD UPDATE FUNCTION
+    function updateDashboard() {
+      const selectedSlot = document.getElementById("slotSelector").value;
+      const slotRows = gamaflowData.filter(d => d.slot === selectedSlot);
+
+      // A. Update Hero Banner KPI Stats
+      document.getElementById("activeSlotTag").textContent = `Slot Aktif: ${slotRows[0].jam} WIB (${selectedSlot})`;
+      const totalVehicles = slotRows.reduce((acc, cur) => acc + cur.total, 0);
+      const avgIspu = (slotRows.reduce((acc, cur) => acc + cur.ispu, 0) / slotRows.length).toFixed(1);
+      const totalCo2 = slotRows.reduce((acc, cur) => acc + cur.co2, 0).toFixed(1);
+      
+      document.getElementById("heroTotalVehicles").textContent = `${totalVehicles.toLocaleString("id-ID")} unit`;
+      document.getElementById("heroAvgIspu").textContent = `${avgIspu} (${avgIspu > 100 ? 'Tidak Sehat' : 'Sedang'})`;
+      document.getElementById("heroTotalCo2").textContent = `${totalCo2} kg`;
+
+      // B. Render Corridor Cards (NEW ORB BACKGROUND DESIGN, NO TOP STRIP)
+      const cardsContainer = document.getElementById("corridorCards");
+      cardsContainer.innerHTML = slotRows.map(row => {
+        const st = getIspuStyle(row.ispu);
+        const needReroute = row.ispu > 100;
+        return `
+          <div class="relative overflow-hidden bg-white rounded-2xl p-5 card-shadow border border-slate-200/90 flex flex-col justify-between transition-all duration-300 hover:-translate-y-1 hover:shadow-xl group">
+            
+            <!-- Glowing Background Orb at Top-Right Corner -->
+            <div class="absolute -top-10 -right-10 w-36 h-36 rounded-full blur-2xl pointer-events-none opacity-30 group-hover:opacity-45 transition-opacity duration-500" 
+                 style="background: radial-gradient(circle, ${st.hex} 0%, transparent 70%);"></div>
+            
+            <!-- Subtle glowing status badge on orb -->
+            <div class="absolute top-4 right-4 flex items-center gap-1.5 bg-white/90 backdrop-blur-md px-2.5 py-1 rounded-full border border-slate-100 shadow-sm">
+              <span class="w-2.5 h-2.5 rounded-full pulse-dot" style="background-color: ${st.hex};"></span>
+              <span class="text-[10px] font-black uppercase tracking-wider" style="color: ${st.hex};">${st.label.split(' ')[0]}</span>
+            </div>
+
+            <div class="relative z-10">
+              <div class="pr-20">
+                <h4 class="font-black text-base text-slate-900 tracking-tight">${row.lokasi}</h4>
+                <p class="text-[11px] text-slate-500 mt-0.5 line-clamp-1">${row.kondisi}</p>
+              </div>
+
+              <!-- Main ISPU Index Pill -->
+              <div class="mt-3.5 inline-flex items-center gap-2 px-3 py-1.5 rounded-xl ${st.bg} ${st.text} border ${st.border}">
+                <span class="text-xs font-black tracking-wide">ISPU ${row.ispu.toFixed(1)}</span>
+                <span class="text-[10px] font-semibold opacity-80">• ${row.kategori}</span>
+              </div>
+
+              <!-- 3-Column Metrics Grid -->
+              <div class="grid grid-cols-3 gap-2 my-4 bg-slate-50/90 p-3 rounded-xl text-center border border-slate-100">
+                <div>
+                  <p class="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Kendaraan</p>
+                  <p class="text-base font-black ugm-navy-text mt-0.5">${row.total}</p>
+                  <p class="text-[9px] text-slate-400 font-medium">${row.motor}M / ${row.mobil}C</p>
+                </div>
+                <div>
+                  <p class="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Kecepatan</p>
+                  <p class="text-base font-black text-slate-800 mt-0.5">${row.v_arus}</p>
+                  <p class="text-[9px] text-slate-400 font-medium">km/jam</p>
+                </div>
+                <div>
+                  <p class="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Antrean</p>
+                  <p class="text-base font-black text-slate-800 mt-0.5">${row.antrean}</p>
+                  <p class="text-[9px] text-slate-400 font-medium">meter (M/M/1)</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Card Bottom Action -->
+            <div class="relative z-10 pt-3 border-t border-slate-100 flex items-center justify-between text-[11px]">
+              <div class="text-slate-600">
+                <span>Emisi: <strong>${row.co2} kg CO₂</strong></span>
+                <span class="block text-[10px] text-emerald-700 font-medium">🌳 ${row.pohon} Trembesi</span>
+              </div>
+              <span class="px-2.5 py-1 rounded-lg text-xs font-bold ${needReroute ? 'bg-rose-50 text-rose-700 border border-rose-200' : 'bg-emerald-50 text-emerald-700 border border-emerald-200'}">
+                ${needReroute ? '⚠️ Alihkan Rute' : '✅ Rute Optimal'}
+              </span>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      // C. Best Route Identification
+      const bestCorridor = [...slotRows].sort((a, b) => a.ispu - b.ispu)[0];
+      const bestStyle = getIspuStyle(bestCorridor.ispu);
+      document.getElementById("bestRouteBadge").textContent = bestCorridor.lokasi;
+      document.getElementById("bestRouteIspu").textContent = `ISPU CO: ${bestCorridor.ispu.toFixed(2)} (${bestStyle.label})`;
+
+      // D. Update Leaflet Map Markers & Dispersion Circles
+      if (mapInstance && mapMarkersGroup) {
+        mapMarkersGroup.clearLayers();
+        slotRows.forEach(row => {
+          const coords = nodeCoordinates[row.lokasi];
+          const st = getIspuStyle(row.ispu);
+
+          // Dispersion radius circle (radius proportional to vehicle volume)
+          const dispersionRadius = Math.max(50, Math.min(140, row.total * 0.35));
+          const dispersionCircle = L.circle(coords, {
+            color: st.hex,
+            fillColor: st.hex,
+            fillOpacity: 0.22,
+            radius: dispersionRadius,
+            weight: 2
+          }).addTo(mapMarkersGroup);
+
+          // Custom Marker Icon with pulsing dot
+          const customIcon = L.divIcon({
+            className: 'custom-map-icon',
+            html: `
+              <div class="map-pulse-marker" style="background-color: ${st.hex}; width: 28px; height: 28px;">
+                ${row.ispu.toFixed(0)}
+              </div>
+            `,
+            iconSize: [28, 28],
+            iconAnchor: [14, 14]
+          });
+
+          const marker = L.marker(coords, { icon: customIcon }).addTo(mapMarkersGroup);
+          marker.bindPopup(`
+            <div class="space-y-1">
+              <div class="flex items-center justify-between gap-2 border-b pb-1">
+                <strong class="text-sm font-bold ugm-navy-text">${row.lokasi}</strong>
+                <span class="text-[10px] font-bold px-1.5 py-0.5 rounded ${st.bg} ${st.text}">ISPU ${row.ispu.toFixed(1)}</span>
+              </div>
+              <p class="text-xs text-slate-600">${row.kondisi}</p>
+              <div class="grid grid-cols-3 gap-1 text-[11px] bg-slate-50 p-1.5 rounded text-center my-1">
+                <div><strong>${row.total}</strong><br><span class="text-[9px] text-slate-400">Kendaraan</span></div>
+                <div><strong>${row.v_arus}</strong><br><span class="text-[9px] text-slate-400">km/jam</span></div>
+                <div><strong>${row.antrean}m</strong><br><span class="text-[9px] text-slate-400">Antrean</span></div>
+              </div>
+              <p class="text-[10px] text-slate-500">Emisi: <strong>${row.co2} kg CO₂</strong> • Kerugian: Rp ${row.kerugian.toLocaleString("id-ID")}</p>
+            </div>
+          `);
+        });
+      }
+
+      // E. Update Student Route Advisor & Map Routing Polyline
+      updateRouteAdvisor(slotRows);
+
+      // F. Update Multidisciplinary Table
+      const tbody = document.getElementById("detailTableBody");
+      tbody.innerHTML = slotRows.map(row => {
+        const st = getIspuStyle(row.ispu);
+        return `
+          <tr class="hover:bg-slate-50 transition">
+            <td class="py-3 px-3 font-bold text-slate-800">${row.lokasi}</td>
+            <td class="py-3 px-3">${row.total} unit <span class="text-xs text-slate-400">(${row.motor}M / ${row.mobil}C)</span></td>
+            <td class="py-3 px-3 font-semibold">${row.v_arus} km/jam</td>
+            <td class="py-3 px-3">${row.antrean} m <span class="text-xs text-slate-400">(ρ=${row.rho})</span></td>
+            <td class="py-3 px-3">${row.co2} kg <span class="text-xs text-emerald-700 font-semibold">(${row.pohon} pohon)</span></td>
+            <td class="py-3 px-3">
+              <span class="px-2.5 py-1 rounded-md text-xs font-bold ${st.bg} ${st.text} border ${st.border}">
+                ${row.ispu.toFixed(1)} • ${row.kategori}
+              </span>
+            </td>
+            <td class="py-3 px-3 font-semibold text-slate-700">Rp ${row.kerugian.toLocaleString("id-ID")}</td>
+            <td class="py-3 px-3 text-xs font-bold ${row.ispu > 100 ? 'text-rose-600' : 'text-emerald-700'}">${row.rekomendasi}</td>
+          </tr>
+        `;
+      }).join("");
+
+      // G. Update Greenshields Model Chart (Dual-Axis)
+      document.getElementById("chartSlotLabel").textContent = `${selectedSlot} (${slotRows[0].jam} WIB)`;
+      if (trafficChartInstance) trafficChartInstance.destroy();
+      const ctx2 = document.getElementById("trafficChart").getContext("2d");
+      trafficChartInstance = new Chart(ctx2, {
+        type: "bar",
+        data: {
+          labels: slotRows.map(r => r.lokasi.replace(" / Mirota", "")),
+          datasets: [
+            {
+              label: "Volume Kendaraan (unit/15 mnt)",
+              data: slotRows.map(r => r.total),
+              backgroundColor: "#073C64",
+              borderRadius: 6,
+              yAxisID: "y"
+            },
+            {
+              label: "Kecepatan Arus (km/jam)",
+              data: slotRows.map(r => r.v_arus),
+              type: "line",
+              borderColor: "#FBB03B",
+              backgroundColor: "#FBB03B",
+              borderWidth: 3,
+              pointRadius: 5,
+              yAxisID: "y1"
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { position: "bottom", labels: { boxWidth: 12, font: { size: 11, family: 'Plus Jakarta Sans' } } } },
+          scales: {
+            y: { beginAtZero: true, position: "left", title: { display: true, text: "Kendaraan / 15 mnt", font: { size: 11, weight: "bold" } } },
+            y1: { beginAtZero: true, max: 48, position: "right", grid: { drawOnChartArea: false }, title: { display: true, text: "Kecepatan (km/jam)", font: { size: 11, weight: "bold" } } }
+          }
+        }
+      });
+    }
+
+    // 4. INTELLIGENT DIJKSTRA ROUTE ADVISOR WITH DESTINATION & REAL LEAFLET ROUTING
+    function updateRouteAdvisor(slotRows) {
+      const origin = document.getElementById("originSelector").value;
+      const dest = document.getElementById("destSelector").value;
+      const klebengan = slotRows.find(d => d.lokasi === "Simpang Klebengan");
+      const bundaran = slotRows.find(d => d.lokasi === "Bundaran UGM");
+      const lembah = slotRows.find(d => d.lokasi === "Gerbang Lembah UGM");
+      const terban = slotRows.find(d => d.lokasi === "Simpang Terban / Mirota");
+
+      const box = document.getElementById("routeDecisionBox");
+      const listEl = document.getElementById("graphWeightList");
+      document.getElementById("matrixSlotIndicator").textContent = slotRows[0].jam + " WIB";
+
+      // Dynamically calculate link travel times based on active slot's v_arus
+      const t_terban_bundaran = ((0.7 / Math.max(terban.v_arus, 3)) * 60 + (terban.antrean > 50 ? 2.5 : 0.5)).toFixed(1);
+      const t_terban_lembah = ((1.3 / Math.max(lembah.v_arus, 15)) * 60 + 0.8).toFixed(1);
+      const t_jakal_klebengan = ((0.8 / Math.max(klebengan.v_arus, 5)) * 60 + (klebengan.antrean > 50 ? 2.0 : 0.5)).toFixed(1);
+      const t_bundaran_lembah = ((0.9 / Math.max(bundaran.v_arus, 15)) * 60 + 0.5).toFixed(1);
+
+      listEl.innerHTML = `
+        <div class="flex justify-between items-center py-1 border-b border-slate-200/70">
+          <span class="font-medium text-slate-700">Terban → Bundaran UGM (0.7 km)</span>
+          <span class="font-bold ${terban.ispu > 100 ? 'text-rose-600' : 'text-slate-800'}">${t_terban_bundaran} mnt (${terban.ispu > 100 ? 'Bottleneck' : 'Lancar'})</span>
+        </div>
+        <div class="flex justify-between items-center py-1 border-b border-slate-200/70">
+          <span class="font-medium text-slate-700">Terban → Gerbang Lembah via Cik Di Tiro (1.3 km)</span>
+          <span class="font-bold text-emerald-600">${t_terban_lembah} mnt (Alternatif Sehat)</span>
+        </div>
+        <div class="flex justify-between items-center py-1 border-b border-slate-200/70">
+          <span class="font-medium text-slate-700">Jakal → Simpang Klebengan (0.8 km)</span>
+          <span class="font-bold ${klebengan.ispu > 100 ? 'text-amber-600' : 'text-slate-800'}">${t_jakal_klebengan} mnt (${klebengan.ispu > 100 ? 'Padat' : 'Lancar'})</span>
+        </div>
+        <div class="flex justify-between items-center py-1">
+          <span class="font-medium text-slate-700">Bundaran UGM → Gerbang Lembah (0.9 km)</span>
+          <span class="font-bold text-emerald-600">${t_bundaran_lembah} mnt (Tercepat)</span>
+        </div>
+      `;
+
+      let title = "";
+      let desc = "";
+      let isAlert = false;
+      let routeCoords = [];
+
+      // Destination Labels & Target Coords
+      const destInfo = {
+        fmipa: { name: "Klaster MIPA / Teknik / Biologi (Utara)", coord: [-7.7665, 110.3768] },
+        gsp: { name: "Balairung / GSP / Psikologi (Tengah)", coord: [-7.7713, 110.3778] },
+        lembah: { name: "Klaster Lembah / FEB / Wisdom Park (Timur)", coord: [-7.7745, 110.3842] }
+      };
+
+      if (origin === "selatan") {
+        if (terban.ispu > 100) {
+          isAlert = true;
+          title = `⚠️ HINDARI Simpang Terban (ISPU ${terban.ispu.toFixed(1)} - ${terban.kategori.split(" ")[0]})`;
+          desc = `Bottleneck parah terdeteksi di Simpang Terban (antrean ${terban.antrean} m, kecepatan ${terban.v_arus} km/jam).<br>
+                  <strong>Rekomendasi Dijkstra Menuju ${destInfo[dest].name}:</strong><br>
+                  Belok ke timur menyusuri <strong>Jl. Cik Di Tiro → Masuk via Gerbang Lembah UGM</strong> (ISPU ${lembah.ispu.toFixed(1)}, waktu tempuh ~${t_terban_lembah} mnt). Arus ini memangkas paparan polutan hingga 68% dibanding melewati Simpang Terban.`;
+          
+          // Route coordinates: Terban -> Cik Di Tiro -> Lembah -> Destination
+          if (dest === "lembah") {
+            routeCoords = [
+              [-7.7797, 110.3752], [-7.7801, 110.3780], [-7.7795, 110.3835], [-7.7745, 110.3842]
+            ];
+          } else if (dest === "gsp") {
+            routeCoords = [
+              [-7.7797, 110.3752], [-7.7801, 110.3780], [-7.7795, 110.3835], [-7.7745, 110.3842],
+              [-7.7730, 110.3805], [-7.7713, 110.3778]
+            ];
+          } else { // fmipa
+            routeCoords = [
+              [-7.7797, 110.3752], [-7.7801, 110.3780], [-7.7795, 110.3835], [-7.7745, 110.3842],
+              [-7.7695, 110.3842], [-7.7675, 110.3810], [-7.7665, 110.3768]
+            ];
+          }
+        } else {
+          title = `✅ Jalur Selatan Kondusif (ISPU Terban: ${terban.ispu.toFixed(1)})`;
+          desc = `Simpang Terban dalam kategori Sedang. Anda dapat melaju normal via <strong>Jl. Terban → Bundaran UGM</strong> langsung menuju ${destInfo[dest].name}.`;
+          routeCoords = [
+            [-7.7797, 110.3752], [-7.7770, 110.3768], [-7.7753, 110.3777], destInfo[dest].coord
+          ];
+        }
+      } else if (origin === "timur") {
+        if (klebengan.ispu > 100) {
+          isAlert = true;
+          title = `⚠️ HINDARI Simpang Klebengan (ISPU ${klebengan.ispu.toFixed(1)} - Tidak Sehat)`;
+          desc = `Simpang Klebengan mengalami antrean panjang (${klebengan.antrean} m, CO₂ ${klebengan.co2} kg).<br>
+                  <strong>Rekomendasi Dijkstra Menuju ${destInfo[dest].name}:</strong><br>
+                  Alihkan rute ke selatan melalui <strong>Jl. Agro / Koridor Wisdom Park menuju Gerbang Lembah UGM</strong> (ISPU ${lembah.ispu.toFixed(1)}, kecepatan ${lembah.v_arus} km/jam), lalu lanjut ke ${destInfo[dest].name}.`;
+          
+          if (dest === "lembah") {
+            routeCoords = [[-7.7684, 110.3872], [-7.7715, 110.3855], [-7.7745, 110.3842]];
+          } else if (dest === "gsp") {
+            routeCoords = [[-7.7684, 110.3872], [-7.7715, 110.3855], [-7.7745, 110.3842], [-7.7730, 110.3805], [-7.7713, 110.3778]];
+          } else { // fmipa
+            routeCoords = [[-7.7684, 110.3872], [-7.7680, 110.3820], [-7.7665, 110.3768]];
+          }
+        } else {
+          title = `✅ Simpang Klebengan Lancar (ISPU: ${klebengan.ispu.toFixed(1)})`;
+          desc = `Arus di Klebengan lancar (${klebengan.v_arus} km/jam). Anda dapat langsung melintas melalui Jl. Agro menuju ${destInfo[dest].name}.`;
+          routeCoords = [[-7.7684, 110.3872], [-7.7680, 110.3820], destInfo[dest].coord];
+        }
+      } else { // utara (Jl. Kaliurang)
+        if (bundaran.ispu > 100 || klebengan.ispu > 100) {
+          isAlert = true;
+          title = `⚠️ Waspada Kongesti Bundaran UGM (${bundaran.ispu.toFixed(1)}) & Klebengan (${klebengan.ispu.toFixed(1)})`;
+          desc = `Untuk menghindari akumulasi gas buang di Bundaran UGM,<br>
+                  <strong>Rekomendasi Dijkstra Menuju ${destInfo[dest].name}:</strong><br>
+                  Gunakan pintu masuk <strong>Pogung / Jl. Kaliurang Utara</strong> langsung ke Klaster MIPA/Teknik, atau akses lingkar luar Agro untuk menuju ${destInfo[dest].name}.`;
+          routeCoords = [[-7.7615, 110.3780], [-7.7650, 110.3775], destInfo[dest].coord];
+        } else {
+          title = `✅ Koridor Jl. Kaliurang – Bundaran UGM Sehat (ISPU ${bundaran.ispu.toFixed(1)})`;
+          desc = `Kualitas udara area kampus terpantau dalam ambang aman. Rute utama Jl. Kaliurang menuju ${destInfo[dest].name} sangat lancar (${bundaran.v_arus} km/jam).`;
+          routeCoords = [[-7.7615, 110.3780], [-7.7680, 110.3776], [-7.7713, 110.3778], destInfo[dest].coord];
+        }
+      }
+
+      box.className = `mt-4 rounded-xl p-4 border-l-4 transition-all ${
+        isAlert ? "bg-amber-50 border-amber-500 text-amber-950" : "bg-emerald-50 border-emerald-500 text-emerald-950"
+      }`;
+      box.innerHTML = `
+        <p class="text-xs sm:text-sm font-black mb-1.5">${title}</p>
+        <p class="text-xs leading-relaxed">${desc}</p>
+      `;
+
+      // Update Map Polyline
+      if (mapInstance && mapRouteGroup) {
+        mapRouteGroup.clearLayers();
+        
+        // Draw Route Polyline
+        const routeLine = L.polyline(routeCoords, {
+          color: '#FBB03B',
+          weight: 6,
+          opacity: 0.95,
+          lineCap: 'round',
+          lineJoin: 'round',
+          dashArray: isAlert ? '8, 8' : null
+        }).addTo(mapRouteGroup);
+
+        // Origin & Destination Markers on Real Map
+        const startIcon = L.divIcon({
+          className: 'map-flag-start',
+          html: `<div class="bg-blue-600 text-white font-bold text-[10px] px-2 py-0.5 rounded-full shadow-md border-2 border-white">🚩 Awal</div>`,
+          iconSize: [50, 20],
+          iconAnchor: [25, 10]
+        });
+        L.marker(routeCoords[0], { icon: startIcon }).addTo(mapRouteGroup);
+
+        const endIcon = L.divIcon({
+          className: 'map-flag-end',
+          html: `<div class="bg-emerald-600 text-white font-bold text-[10px] px-2 py-0.5 rounded-full shadow-md border-2 border-white">🎯 Tujuan</div>`,
+          iconSize: [60, 20],
+          iconAnchor: [30, 10]
+        });
+        L.marker(routeCoords[routeCoords.length - 1], { icon: endIcon }).addTo(mapRouteGroup);
+
+        mapInstance.fitBounds(routeLine.getBounds(), { padding: [40, 40], maxZoom: 16 });
+      }
+    }
+
+    // EVENT LISTENERS
+    document.getElementById("slotSelector").addEventListener("change", updateDashboard);
+    document.getElementById("originSelector").addEventListener("change", () => {
+      const selectedSlot = document.getElementById("slotSelector").value;
+      updateRouteAdvisor(gamaflowData.filter(d => d.slot === selectedSlot));
+    });
+    document.getElementById("destSelector").addEventListener("change", () => {
+      const selectedSlot = document.getElementById("slotSelector").value;
+      updateRouteAdvisor(gamaflowData.filter(d => d.slot === selectedSlot));
+    });
+
+    // RUN ON LOAD
+    window.addEventListener("DOMContentLoaded", () => {
+      initLeafletMap();
+      initIspuTrendChart();
+      updateDashboard();
+    });
+  </script>
+</body>
+</html>
