@@ -356,10 +356,10 @@
       { no: 20, lokasi: "Simpang Terban / Mirota", slot: "Sore Pulang Kerja", jam: "16.45–17.00", motor: 280, mobil: 90, total: 370, idle: 4.8, kondisi: "Sangat padat (terlewat 1–2 siklus)", co2: 56.95, ispu: 285.48, kategori: "SANGAT TIDAK SEHAT (Merah)", pohon: 98.2, v_arus: 3.60, rho: 0.96, antrean: 76.8, rekomendasi: "Alihkan ke Gerbang Lembah / Jl. Kaliurang", kerugian: 898032, risiko: 67.9 }
     ];
 
-    // Verified Exact OSM Coordinates for the 4 Monitoring Points around UGM
+    // Verified Exact Coordinates (User-Calibrated Points)
     const nodeCoordinates = {
-      "Simpang Terban / Mirota": [-7.77855, 110.37572],
-      "Bundaran UGM": [-7.77619, 110.37605],
+      "Simpang Terban / Mirota": [-7.77602253353214, 110.37434095302275],
+      "Bundaran UGM": [-7.776223975662948, 110.37603390584496],
       "Gerbang Lembah UGM": [-7.77450, 110.38240],
       "Simpang Klebengan": [-7.76680, 110.38580]
     };
@@ -744,8 +744,9 @@
         lembah: { name: "Klaster Lembah / FEB / Wisdom Park (Timur)", coord: [-7.77039, 110.38238] }
       };
 
-      const pTerban = [-7.77855, 110.37572];
-      const pBundaran = [-7.77619, 110.37605];
+      const pTerbanAsal = [-7.782937765531177, 110.37234186101128]; // Titik kedatangan: Simpang Terban
+      const pMirota = [-7.77602253353214, 110.37434095302275];      // Titik pantau: Simpang Mirota
+      const pBundaran = [-7.776223975662948, 110.37603390584496];   // Tujuan alih rute: Bundaran UGM
       const pLembah = [-7.77450, 110.38240];
       const pKlebengan = [-7.76680, 110.38580];
       const pJakalUtara = [-7.76180, 110.37660];
@@ -753,16 +754,17 @@
       if (origin === "selatan") {
         if (terban.ispu > 100) {
           isAlert = true;
-          title = `⚠️ HINDARI Simpang Terban (ISPU ${terban.ispu.toFixed(1)} - ${terban.kategori.split(" ")[0]})`;
-          desc = `Bottleneck parah terdeteksi di Simpang Terban (antrean ${terban.antrean} m, kecepatan ${terban.v_arus} km/jam).<br>
-                  <strong>Rekomendasi Dijkstra Menuju ${destInfo[dest].name}:</strong><br>
-                  Belok ke timur menyusuri <strong>Jl. Cik Di Tiro → Masuk via Gerbang Lembah UGM</strong> (ISPU ${lembah.ispu.toFixed(1)}, waktu tempuh ~${t_terban_lembah} mnt). Arus ini memangkas paparan polutan hingga 68% dibanding melewati Simpang Terban.`;
+          title = `⚠️ HINDARI Simpang Mirota (ISPU ${terban.ispu.toFixed(1)} - ${terban.kategori.split(" ")[0]})`;
+          desc = `Bottleneck & polusi tinggi terdeteksi di Simpang Mirota (antrean ${terban.antrean} m, kecepatan ${terban.v_arus} km/jam).<br>
+                  <strong>Rekomendasi Alih Rute dari Simpang Terban:</strong><br>
+                  Dari <strong>Simpang Terban</strong>, terus ke timur (Jl. Jend. Sudirman) lalu belok kiri masuk <strong>Jl. Cik Di Tiro lurus menuju Bundaran UGM</strong> (~1.03 km) untuk menghindari titik kemacetan Simpang Mirota.`;
           
-          routeCoords = [pTerban, pLembah, destInfo[dest].coord];
+          // Rute OSRM: Simpang Terban -> Jl. Jend. Sudirman -> Jl. Cik Di Tiro -> Bundaran UGM (hindari Simpang Mirota)
+          routeCoords = [pTerbanAsal, pBundaran];
         } else {
-          title = `✅ Jalur Selatan Kondusif (ISPU Terban: ${terban.ispu.toFixed(1)})`;
-          desc = `Simpang Terban dalam kategori Sedang. Anda dapat melaju normal via <strong>Jl. Terban → Bundaran UGM</strong> langsung menuju ${destInfo[dest].name}.`;
-          routeCoords = [pTerban, pBundaran, destInfo[dest].coord];
+          title = `✅ Jalur Simpang Mirota Kondusif (ISPU: ${terban.ispu.toFixed(1)})`;
+          desc = `Simpang Mirota dalam kategori Sedang/Aman. Mahasiswa dari <strong>Simpang Terban</strong> dapat melaju normal melewati <strong>Simpang Mirota → Bundaran UGM</strong>.`;
+          routeCoords = [pTerbanAsal, pMirota, pBundaran];
         }
       } else if (origin === "timur") {
         if (klebengan.ispu > 100) {
