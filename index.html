@@ -67,9 +67,8 @@
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
       <!-- Brand -->
       <div class="flex items-center gap-3">
-        <div class="bg-white/95 p-1 rounded-2xl shadow-md flex items-center justify-center w-11 h-11 border border-amber-300/40 overflow-hidden shrink-0">
-          <img src="cropped-Simbol-Logo-Garis-1.png" alt="Lambang Universitas Gadjah Mada" class="w-9 h-9 object-contain"
-               onerror="if(!this.dataset.tried){this.dataset.tried='1';this.src='https://upload.wikimedia.org/wikipedia/id/9/95/Logo_resmi_UGM.png';}else{this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><circle cx=%2250%22 cy=%2250%22 r=%2246%22 fill=%22%23073C64%22 stroke=%22%23FBB03B%22 stroke-width=%226%22/><text x=%2250%22 y=%2258%22 font-family=%22sans-serif%22 font-size=%2228%22 font-weight=%22900%22 fill=%22%23FBB03B%22 text-anchor=%22middle%22>UGM</text></svg>';}">
+        <div class="bg-white p-1 rounded-full shadow-md flex items-center justify-center w-11 h-11 border-2 border-amber-300/80 overflow-hidden shrink-0">
+          <img src="logo-ugm.webp" alt="Lambang Universitas Gadjah Mada" class="w-9 h-9 object-contain">
         </div>
         <div>
           <div class="flex items-center gap-2">
@@ -119,32 +118,37 @@
       <div class="absolute -top-12 -right-12 w-64 h-64 bg-amber-400/10 rounded-full blur-3xl pointer-events-none"></div>
       <div class="absolute -bottom-12 left-1/3 w-64 h-64 bg-blue-400/10 rounded-full blur-3xl pointer-events-none"></div>
 
-      <div class="relative z-10 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
-        <div class="space-y-2 max-w-3xl">
-          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-amber-400/20 text-amber-300 text-xs font-bold border border-amber-300/20">
-            <span>🧭 Pusat Komando Mobilitas Berkelanjutan UGM</span>
-            <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
-            <span id="activeSlotTag" class="text-white font-medium">Slot Aktif: 16.45–17.00 WIB</span>
+      <div class="relative z-10 flex flex-col lg:flex-row items-center justify-between gap-6">
+        <div class="flex flex-col sm:flex-row items-center sm:items-start gap-4 sm:gap-5 max-w-3xl">
+          <div class="bg-white p-2 rounded-2xl shadow-lg shrink-0 border-2 ugm-border-gold">
+            <img src="maskot-ugm.jpg" alt="Maskot UGM" class="w-20 h-20 sm:w-24 sm:h-24 object-contain rounded-xl">
           </div>
-          <h2 class="text-xl sm:text-2xl font-black text-white tracking-tight leading-snug">
-            Pantau Kepadatan Arus Lalu Lintas & Kualitas Udara (ISPU) Lingkar Kampus
-          </h2>
-          <p class="text-xs sm:text-sm text-slate-200 leading-relaxed">
-            Sistem pengawasan cerdas berbasis kamera YOLOv8 dan pemodelan dispersi emisi. Berkontribusilah menjaga emisi rendah di kawasan kampus UGM dengan memprioritaskan <strong>berjalan kaki, sepeda kampus, atau Trans Gadjah Mada</strong>.
-          </p>
+          <div class="space-y-2 text-center sm:text-left">
+            <div class="inline-flex flex-wrap items-center justify-center sm:justify-start gap-2 px-3 py-1 rounded-lg bg-amber-400/20 text-amber-300 text-xs font-bold border border-amber-300/20">
+              <span>🧭 Asisten Mobilitas Gadjah Mada</span>
+              <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
+              <span id="activeSlotTag" class="text-white font-medium">Slot Aktif: 16.45–17.00 WIB</span>
+            </div>
+            <h2 class="text-lg sm:text-2xl font-black text-white tracking-tight leading-snug">
+              Halo Sobat Gadjah Mada! Pantau kepadatan lalu lintas sebelum berangkat ke kampus.
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-200 leading-relaxed">
+              Peranmu penting untuk menjaga kelancaran lalu lintas, dan menjaga kualitas udara di Universitas Gadjah Mada. Namun, selalu utamakan berjalan kaki atau menggunakan Trans Gadjah Mada ya, Sobat!
+            </p>
 
-          <div class="pt-2 flex flex-wrap items-center gap-3 text-xs">
-            <div class="flex items-center gap-1.5 bg-white/10 px-3 py-1.5 rounded-lg border border-white/10">
-              <span class="text-amber-300 font-bold">Total Kendaraan:</span>
-              <span id="heroTotalVehicles" class="font-black text-white text-sm">1.182 unit</span>
-            </div>
-            <div class="flex items-center gap-1.5 bg-white/10 px-3 py-1.5 rounded-lg border border-white/10">
-              <span class="text-amber-300 font-bold">Rerata ISPU:</span>
-              <span id="heroAvgIspu" class="font-black text-white text-sm">185.6</span>
-            </div>
-            <div class="flex items-center gap-1.5 bg-white/10 px-3 py-1.5 rounded-lg border border-white/10">
-              <span class="text-amber-300 font-bold">Total Emisi CO₂:</span>
-              <span id="heroTotalCo2" class="font-black text-white text-sm">138.4 kg</span>
+            <div class="pt-1.5 flex flex-wrap items-center justify-center sm:justify-start gap-2.5 text-xs">
+              <div class="flex items-center gap-1.5 bg-white/10 px-3 py-1.5 rounded-lg border border-white/10">
+                <span class="text-amber-300 font-bold">Total Kendaraan:</span>
+                <span id="heroTotalVehicles" class="font-black text-white text-sm">1.182 unit</span>
+              </div>
+              <div class="flex items-center gap-1.5 bg-white/10 px-3 py-1.5 rounded-lg border border-white/10">
+                <span class="text-amber-300 font-bold">Rerata ISPU:</span>
+                <span id="heroAvgIspu" class="font-black text-white text-sm">185.6</span>
+              </div>
+              <div class="flex items-center gap-1.5 bg-white/10 px-3 py-1.5 rounded-lg border border-white/10">
+                <span class="text-amber-300 font-bold">Total Emisi CO₂:</span>
+                <span id="heroTotalCo2" class="font-black text-white text-sm">138.4 kg</span>
+              </div>
             </div>
           </div>
         </div>
@@ -534,8 +538,7 @@
   <footer class="ugm-navy text-slate-300 py-5 mt-8 border-t-4 ugm-border-gold">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
       <div class="flex items-center gap-2">
-        <img src="cropped-Simbol-Logo-Garis-1.png" alt="Logo UGM" class="w-5 h-5 object-contain"
-             onerror="if(!this.dataset.tried){this.dataset.tried='1';this.src='https://upload.wikimedia.org/wikipedia/id/9/95/Logo_resmi_UGM.png';}else{this.onerror=null;this.style.display='none';}">
+        <img src="logo-ugm.webp" alt="Logo UGM" class="w-5 h-5 object-contain bg-white rounded-full p-0.5">
         <p>© 2026 <strong class="text-white">GAMAFLOW Smart Mobility</strong> — Kelompok 9 • Universitas Gadjah Mada</p>
       </div>
       <p class="text-slate-400">Acuan Regulasi: PermenLH No. 12/2010 • PP No. 22/2021 • PermenLHK P.14/2020 (ISPU)</p>
