@@ -192,31 +192,89 @@
       <!-- LEFT: NAVIGATOR RUTE (TERHUBUNG LANGSUNG DENGAN HASIL TAB SETTING RUTE) -->
       <div class="lg:col-span-5 bg-white rounded-2xl p-5 card-shadow border border-slate-200/90 flex flex-col justify-between space-y-4">
         <div>
-          <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
-            <div>
-              <h3 class="text-base font-black ugm-navy-text">🛣️ Navigator Rute Sehat Kampus</h3>
-              <p class="text-xs text-slate-500">Rute otomatis terhubung dengan hasil Tab Setting Rute</p>
-            </div>
-            <button id="btnGoSettingFromNav" type="button" class="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 text-xs font-bold transition cursor-pointer">
-              ⚙️ Atur Rute
-            </button>
-          </div>
-
-          <div class="space-y-3.5">
-            <div>
-              <label for="dashboardDestFilter" class="block text-xs font-bold text-slate-700 mb-1">1. Filter Tujuan Kampus (Opsional):</label>
-              <select id="dashboardDestFilter" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-xs sm:text-sm font-bold text-slate-800 bg-slate-50 focus:bg-white focus:outline-none focus:border-[#073C64] transition">
-                <option value="ALL">Semua Titik Tujuan</option>
-              </select>
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-3">
+              <div>
+                <h3 class="text-base font-black ugm-navy-text">🛣️ Navigator Rute Sehat Kampus</h3>
+                <p class="text-xs text-slate-500">Auto-generate rute sehat (Dijkstra + OSRM) atau pilih rute tersimpan</p>
+              </div>
+              <button id="btnGoSettingFromNav" type="button" class="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 text-xs font-bold transition cursor-pointer">
+                ⚙️ Atur Rute
+              </button>
             </div>
 
-            <div>
-              <label for="dashboardRouteSelector" class="block text-xs font-bold text-slate-700 mb-1">2. Pilih Rute / Arah Kedatangan Mahasiswa:</label>
-              <select id="dashboardRouteSelector" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-xs sm:text-sm font-bold text-slate-800 bg-slate-50 focus:bg-white focus:outline-none focus:border-[#073C64] transition">
-                <!-- Diisi otomatis dari daftar rute di Tab Setting Rute -->
-              </select>
+            <!-- MODE SWITCHER: AUTO GENERATE VS DAFTAR RUTE -->
+            <div class="grid grid-cols-2 gap-1.5 bg-slate-100 p-1 rounded-xl mb-3.5">
+              <button id="btnNavModeAuto" type="button" class="py-1.5 px-2.5 rounded-lg text-xs font-extrabold bg-[#073C64] text-white shadow-sm transition cursor-pointer">
+                ✨ Auto Saran Rute
+              </button>
+              <button id="btnNavModeSaved" type="button" class="py-1.5 px-2.5 rounded-lg text-xs font-extrabold text-slate-600 hover:text-slate-900 transition cursor-pointer">
+                📋 Rute Tersimpan
+              </button>
             </div>
-          </div>
+
+            <!-- PANEL A: AUTO GENERATE SARAN RUTE (DIJKSTRA + OSRM + ISPU) -->
+            <div id="navAutoPanel" class="space-y-3">
+              <div>
+                <div class="flex items-center justify-between mb-1">
+                  <label for="autoOriginSelect" class="block text-xs font-bold text-slate-700">1. Titik Awal (Asal Kedatangan):</label>
+                  <button id="btnPickOriginMap" type="button" class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-blue-50 hover:bg-blue-100 text-[#073C64] border border-blue-200 transition cursor-pointer">
+                    📍 Klik di Peta
+                  </button>
+                </div>
+                <select id="autoOriginSelect" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm font-bold text-slate-800 bg-slate-50 focus:bg-white focus:outline-none focus:border-[#073C64] transition">
+                  <option value="-7.782952,110.372341">Dari Selatan — Jl. Jend. Sudirman / Tugu</option>
+                  <option value="-7.778244,110.369268">Dari Barat Daya — Jl. Prof. Dr. Sardjito / Jetis</option>
+                  <option value="-7.777401,110.388804">Dari Timur — Simpang Gejayan / Jl. Affandi</option>
+                  <option value="-7.767316,110.385494">Dari Timur Laut — Simpang Klebengan</option>
+                  <option value="-7.762417,110.380001">Dari Utara — Jl. Kaliurang (Jakal)</option>
+                  <option value="-7.762800,110.373800">Dari Barat Laut — Pogung / Utara Teknik</option>
+                  <option value="CUSTOM">📍 Titik Kustom (Klik Peta)</option>
+                </select>
+              </div>
+
+              <div>
+                <div class="flex items-center justify-between mb-1">
+                  <label for="autoDestSelect" class="block text-xs font-bold text-slate-700">2. Titik Tujuan Kampus:</label>
+                  <button id="btnPickDestMap" type="button" class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 transition cursor-pointer">
+                    🎯 Klik di Peta
+                  </button>
+                </div>
+                <select id="autoDestSelect" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm font-bold text-slate-800 bg-slate-50 focus:bg-white focus:outline-none focus:border-[#073C64] transition">
+                  <!-- Diisi otomatis dari appState.destinations -->
+                </select>
+              </div>
+
+              <div id="mapPickBanner" class="hidden rounded-lg px-3 py-2 bg-amber-50 border border-amber-300 text-amber-900 text-[11px] font-bold flex items-center justify-between gap-2">
+                <span id="mapPickBannerText">📍 Klik lokasi di peta sebelah kanan...</span>
+                <button id="btnCancelMapPick" type="button" class="underline text-amber-800 cursor-pointer">Batal</button>
+              </div>
+
+              <div class="flex gap-2">
+                <button id="btnGenerateAutoRoute" type="button" class="flex-1 py-2.5 px-3 rounded-xl bg-[#073C64] hover:bg-[#094A7B] text-white text-xs font-extrabold shadow-sm transition cursor-pointer">
+                  ⚡ Generate Saran Rute Sehat
+                </button>
+                <button id="btnSaveAutoRoute" type="button" class="hidden py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-sm transition cursor-pointer" title="Simpan rute hasil generate ke daftar Setting Rute">
+                  💾 Simpan
+                </button>
+              </div>
+            </div>
+
+            <!-- PANEL B: DAFTAR RUTE TERSIMPAN (EXISTING) -->
+            <div id="navSavedPanel" class="hidden space-y-3.5">
+              <div>
+                <label for="dashboardDestFilter" class="block text-xs font-bold text-slate-700 mb-1">1. Filter Tujuan Kampus (Opsional):</label>
+                <select id="dashboardDestFilter" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-xs sm:text-sm font-bold text-slate-800 bg-slate-50 focus:bg-white focus:outline-none focus:border-[#073C64] transition">
+                  <option value="ALL">Semua Titik Tujuan</option>
+                </select>
+              </div>
+
+              <div>
+                <label for="dashboardRouteSelector" class="block text-xs font-bold text-slate-700 mb-1">2. Pilih Rute / Arah Kedatangan Mahasiswa:</label>
+                <select id="dashboardRouteSelector" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-xs sm:text-sm font-bold text-slate-800 bg-slate-50 focus:bg-white focus:outline-none focus:border-[#073C64] transition">
+                  <!-- Diisi otomatis dari daftar rute di Tab Setting Rute -->
+                </select>
+              </div>
+            </div>
 
           <!-- DYNAMIC RECOMMENDATION BOX -->
           <div id="routeDecisionBox" class="mt-4 rounded-xl p-4 border-l-4 transition-all"></div>
@@ -591,19 +649,19 @@
     const STORAGE_KEY_V2 = "gamaflow_routing_v2";
 
     const CORE_OBSERVATIONS = [
-      { id: "obs_mirota", name: "Simpang Terban / Mirota", coord: [-7.776023, 110.374341], isCore: true },
-      { id: "obs_bundaran", name: "Bundaran UGM", coord: [-7.776224, 110.376034], isCore: true },
-      { id: "obs_lembah", name: "Gerbang Lembah UGM", coord: [-7.774500, 110.382400], isCore: true },
-      { id: "obs_klebengan", name: "Simpang Klebengan", coord: [-7.766800, 110.385800], isCore: true }
+      { id: "obs_mirota", name: "Simpang Terban / Mirota", coord: [-7.775899, 110.373842], isCore: true },
+      { id: "obs_bundaran", name: "Bundaran UGM", coord: [-7.775523, 110.376178], isCore: true },
+      { id: "obs_lembah", name: "Gerbang Lembah UGM", coord: [-7.772471, 110.382648], isCore: true },
+      { id: "obs_klebengan", name: "Simpang Klebengan", coord: [-7.767316, 110.385494], isCore: true }
     ];
 
     const DEFAULT_STATE = {
       observations: CORE_OBSERVATIONS.map(o => ({ ...o, coord: [...o.coord] })),
       destinations: [
-        { id: "dest_bundaran", name: "Bundaran UGM", coord: [-7.776224, 110.376034] },
-        { id: "dest_fmipa", name: "Klaster MIPA / Teknik / Biologi", coord: [-7.767080, 110.375650] },
-        { id: "dest_gsp", name: "Balairung / GSP / Psikologi", coord: [-7.770220, 110.377960] },
-        { id: "dest_lembah", name: "Wisdom Park / Klaster Lembah", coord: [-7.770390, 110.382380] }
+        { id: "dest_bundaran", name: "Bundaran UGM", coord: [-7.775523, 110.376178] },
+        { id: "dest_fmipa", name: "Klaster MIPA / Teknik / Biologi", coord: [-7.767159, 110.375250] },
+        { id: "dest_gsp", name: "Balairung / GSP / Psikologi", coord: [-7.770525, 110.377793] },
+        { id: "dest_lembah", name: "Wisdom Park / Klaster Lembah", coord: [-7.770563, 110.383180] }
       ],
       routes: [
         {
@@ -614,48 +672,49 @@
           type: "alert",
           antiUTurn: false,
           waypoints: [
-            [-7.782938, 110.372342],
-            [-7.776224, 110.376034]
+            [-7.782952, 110.372341],
+            [-7.782773, 110.374940],
+            [-7.775523, 110.376178]
           ],
           note: "Menghindari Simpang Mirota saat ISPU > 100. Dari Simpang Terban lurus ke timur (Jl. Jend. Sudirman), lalu belok kiri masuk Jl. Cik Di Tiro menuju Bundaran UGM."
         },
         {
           id: "rt_selatan_normal",
-          name: "Dari Selatan (Normal: Terban → Simpang Mirota → Bundaran UGM)",
+          name: "Dari Selatan (Normal: Sardjito → Simpang Mirota → Bundaran UGM)",
           destId: "dest_bundaran",
           obsId: "obs_mirota",
           type: "normal",
           antiUTurn: false,
           waypoints: [
-            [-7.782938, 110.372342],
-            [-7.776023, 110.374341],
-            [-7.776224, 110.376034]
+            [-7.778244, 110.369268],
+            [-7.775899, 110.373842],
+            [-7.775523, 110.376178]
           ],
           note: "Digunakan saat Simpang Mirota lancar / kategori Sedang (ISPU ≤ 100)."
         },
         {
           id: "rt_timur_lembah",
-          name: "Dari Timur (Alih Rute: Klebengan → Gerbang Lembah → GSP)",
-          destId: "dest_gsp",
+          name: "Dari Timur (Alih Rute: Gejayan → Jl. Colombo → Gerbang Lembah → Wisdom Park)",
+          destId: "dest_lembah",
           obsId: "obs_klebengan",
           type: "alert",
           antiUTurn: false,
           waypoints: [
-            [-7.766800, 110.385800],
-            [-7.774500, 110.382400],
-            [-7.770220, 110.377960]
+            [-7.777401, 110.388804],
+            [-7.772471, 110.382648],
+            [-7.770563, 110.383180]
           ],
-          note: "Menghindari kepadatan Simpang Klebengan dengan menyusuri koridor Gerbang Lembah UGM."
+          note: "Menghindari kepadatan Simpang Klebengan dengan menyusuri koridor Jl. Colombo – Gerbang Lembah UGM."
         },
         {
           id: "rt_utara_fmipa",
-          name: "Dari Utara (Jl. Kaliurang / Pogung → FMIPA / Teknik)",
+          name: "Dari Utara (Jl. Kaliurang → FMIPA / Teknik)",
           destId: "dest_fmipa",
           type: "normal",
           antiUTurn: false,
           waypoints: [
-            [-7.761800, 110.376600],
-            [-7.767080, 110.375650]
+            [-7.762417, 110.380001],
+            [-7.767159, 110.375250]
           ],
           note: "Akses langsung mahasiswa dari arah utara menuju Klaster MIPA/Teknik tanpa membebani Bundaran UGM."
         }
@@ -706,10 +765,29 @@
       return { label: "BERBAHAYA (Hitam)", bg: "bg-stone-100", text: "text-stone-900", border: "border-stone-400", hex: "#1C1917" };
     }
 
-    // 3. OSRM ROAD-SNAPPED ROUTING HELPER (WITH STREET NAME SEQUENCE)
+    // 3. OSRM ROAD-SNAPPED ROUTING HELPER (WITH STREET NAME SEQUENCE & U-TURN DETECTOR)
     const osrmCache = {};
+    function parseOsrmRouteObject(rt) {
+      const streets = [];
+      let uturns = 0;
+      (rt.legs || []).forEach(leg => {
+        (leg.steps || []).forEach(st => {
+          const nm = (st.name || "").trim();
+          if (nm && streets[streets.length - 1] !== nm) streets.push(nm);
+          if (st.maneuver && st.maneuver.modifier === "uturn") uturns++;
+        });
+      });
+      return {
+        coords: rt.geometry.coordinates.map(([lng, lat]) => [lat, lng]),
+        dist: rt.distance || 0,
+        duration: rt.duration || 0,
+        streets,
+        uturns
+      };
+    }
+
     async function fetchOsrmRoute(waypoints, antiUTurn = false) {
-      if (!waypoints || waypoints.length < 2) return { coords: waypoints || [], dist: 0, streets: [] };
+      if (!waypoints || waypoints.length < 2) return { coords: waypoints || [], dist: 0, duration: 0, streets: [], uturns: 0 };
       const profile = antiUTurn ? "foot" : "driving";
       const key = profile + "|" + waypoints.map(c => c[0].toFixed(5) + "," + c[1].toFixed(5)).join("|");
       if (osrmCache[key]) return osrmCache[key];
@@ -721,20 +799,7 @@
         if (res.ok) {
           const data = await res.json();
           if (data.code === "Ok" && data.routes && data.routes[0]) {
-            const streets = [];
-            (data.routes[0].legs || []).forEach(leg => {
-              (leg.steps || []).forEach(st => {
-                const nm = (st.name || "").trim();
-                if (nm && streets[streets.length - 1] !== nm) {
-                  streets.push(nm);
-                }
-              });
-            });
-            const out = {
-              coords: data.routes[0].geometry.coordinates.map(([lng, lat]) => [lat, lng]),
-              dist: data.routes[0].distance || 0,
-              streets
-            };
+            const out = parseOsrmRouteObject(data.routes[0]);
             osrmCache[key] = out;
             return out;
           }
@@ -742,8 +807,161 @@
       } catch (err) {
         console.warn("OSRM fallback:", err);
       }
-      return { coords: waypoints, dist: 0, streets: [] };
+      return { coords: waypoints, dist: 0, duration: 0, streets: [], uturns: 0 };
     }
+
+    async function fetchOsrmAlternatives(startCoord, endCoord) {
+      const key = "ALT|" + startCoord[0].toFixed(5) + "," + startCoord[1].toFixed(5) + "|" + endCoord[0].toFixed(5) + "," + endCoord[1].toFixed(5);
+      if (osrmCache[key]) return osrmCache[key];
+      try {
+        const coordStr = `${startCoord[1]},${startCoord[0]};${endCoord[1]},${endCoord[0]}`;
+        const url = `https://router.project-osrm.org/route/v1/driving/${coordStr}?overview=full&geometries=geojson&steps=true&alternatives=3`;
+        const res = await fetch(url);
+        if (res.ok) {
+          const data = await res.json();
+          if (data.code === "Ok" && Array.isArray(data.routes)) {
+            const out = data.routes.map(parseOsrmRouteObject);
+            osrmCache[key] = out;
+            return out;
+          }
+        }
+      } catch (err) {
+        console.warn("OSRM alternatives fallback:", err);
+      }
+      return [];
+    }
+
+    // 3B. HYBRID AUTO-ROUTE ENGINE (GRAF BERARAH UGM + DIJKSTRA + EVALUASI PAPARAN ISPU)
+    const UGM_GRAPH_NODES = {
+      sudirman:  { name: "Jl. Jend. Sudirman", coord: [-7.782952, 110.372341] },
+      cikditiro: { name: "Jl. Cik Di Tiro", coord: [-7.782773, 110.374940] },
+      sardjito:  { name: "Jl. Prof. Dr. Sardjito", coord: [-7.778244, 110.369268] },
+      mirota:    { name: "Simpang Terban / Mirota", coord: [-7.775899, 110.373842], obsName: "Simpang Terban / Mirota" },
+      bundaran:  { name: "Bundaran UGM", coord: [-7.775523, 110.376178], obsName: "Bundaran UGM" },
+      colombo_e: { name: "Jl. Colombo Timur", coord: [-7.776335, 110.379667] },
+      colombo_w: { name: "Jl. Colombo Barat", coord: [-7.776196, 110.378517] },
+      gejayan:   { name: "Simpang Gejayan", coord: [-7.777401, 110.388804] },
+      lembah:    { name: "Gerbang Lembah UGM", coord: [-7.772471, 110.382648], obsName: "Gerbang Lembah UGM" },
+      wisdom:    { name: "Wisdom Park / Lembah", coord: [-7.770563, 110.383180] },
+      olahraga:  { name: "Jl. Olahraga", coord: [-7.772557, 110.380524] },
+      klebengan: { name: "Simpang Klebengan", coord: [-7.767316, 110.385494], obsName: "Simpang Klebengan" },
+      agro_e:    { name: "Jl. Agro Timur", coord: [-7.766910, 110.382313] },
+      agro_w:    { name: "Jl. Agro Barat", coord: [-7.766357, 110.380142] },
+      persatuan: { name: "Jl. Persatuan", coord: [-7.767121, 110.378044] },
+      jakal:     { name: "Jl. Kaliurang", coord: [-7.762417, 110.380001] },
+      pogung:    { name: "Pogung Utara", coord: [-7.762800, 110.373800] },
+      fmipa:     { name: "Klaster MIPA / Teknik", coord: [-7.767159, 110.375250] },
+      gsp:       { name: "Balairung / GSP", coord: [-7.770525, 110.377793] }
+    };
+
+    // Graf berarah menghormati aturan satu-arah Yogyakarta & UGM
+    const UGM_GRAPH_EDGES = [
+      ["sudirman", "cikditiro"], ["cikditiro", "bundaran"], ["cikditiro", "colombo_e"], ["cikditiro", "olahraga"],
+      ["sardjito", "mirota"], ["mirota", "bundaran"], ["mirota", "gsp"], ["mirota", "fmipa"], ["mirota", "colombo_e"],
+      ["bundaran", "gsp"], ["bundaran", "fmipa"], ["bundaran", "colombo_e"],
+      ["colombo_e", "lembah"], ["lembah", "wisdom"], ["lembah", "olahraga"], ["olahraga", "gsp"],
+      ["gejayan", "colombo_w"], ["gejayan", "lembah"], ["gejayan", "olahraga"], ["colombo_w", "bundaran"], ["colombo_w", "fmipa"],
+      ["klebengan", "agro_w"], ["klebengan", "wisdom"], ["agro_w", "bundaran"], ["agro_w", "fmipa"], ["agro_w", "gsp"],
+      ["jakal", "persatuan"], ["jakal", "fmipa"], ["jakal", "agro_e"], ["jakal", "pogung"],
+      ["pogung", "fmipa"],
+      ["persatuan", "bundaran"], ["persatuan", "gsp"], ["persatuan", "colombo_e"],
+      ["agro_e", "wisdom"], ["agro_e", "olahraga"],
+      ["wisdom", "bundaran"], ["wisdom", "colombo_w"]
+    ];
+
+    function haversineMeters(c1, c2) {
+      const R = 6371000;
+      const toRad = d => (d * Math.PI) / 180;
+      const dLat = toRad(c2[0] - c1[0]);
+      const dLng = toRad(c2[1] - c1[1]);
+      const a = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(c1[0])) * Math.cos(toRad(c2[0])) * Math.sin(dLng / 2) ** 2;
+      return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+
+    function runUgmDijkstra(startCoord, endCoord, slotRows, useIspuPenalty = true) {
+      const nodeIds = Object.keys(UGM_GRAPH_NODES);
+      let startId = nodeIds[0], endId = nodeIds[0];
+      let minS = Infinity, minE = Infinity;
+      nodeIds.forEach(id => {
+        const dS = haversineMeters(startCoord, UGM_GRAPH_NODES[id].coord);
+        const dE = haversineMeters(endCoord, UGM_GRAPH_NODES[id].coord);
+        if (dS < minS) { minS = dS; startId = id; }
+        if (dE < minE) { minE = dE; endId = id; }
+      });
+
+      const adj = {};
+      nodeIds.forEach(id => (adj[id] = []));
+      UGM_GRAPH_EDGES.forEach(([u, v]) => {
+        const distKm = haversineMeters(UGM_GRAPH_NODES[u].coord, UGM_GRAPH_NODES[v].coord) / 1000;
+        let penalty = 0;
+        if (useIspuPenalty) {
+          const obsName = UGM_GRAPH_NODES[v].obsName;
+          if (obsName && v !== endId) {
+            const row = slotRows.find(r => r.lokasi.toLowerCase() === obsName.toLowerCase());
+            if (row && row.ispu > 100) penalty = (row.ispu - 80) * 0.035;
+          }
+        }
+        adj[u].push({ to: v, w: distKm + penalty });
+      });
+
+      const dist = {}, prev = {}, visited = new Set();
+      nodeIds.forEach(id => (dist[id] = Infinity));
+      dist[startId] = 0;
+
+      while (visited.size < nodeIds.length) {
+        let u = null, best = Infinity;
+        for (const id of nodeIds) {
+          if (!visited.has(id) && dist[id] < best) { best = dist[id]; u = id; }
+        }
+        if (!u || u === endId) break;
+        visited.add(u);
+        for (const edge of adj[u]) {
+          const alt = dist[u] + edge.w;
+          if (alt < dist[edge.to]) { dist[edge.to] = alt; prev[edge.to] = u; }
+        }
+      }
+
+      if (dist[endId] === Infinity) return null;
+      const pathIds = [];
+      let cur = endId;
+      while (cur) { pathIds.unshift(cur); cur = prev[cur]; }
+      // Ambil titik antara (koridor) dari Dijkstra, lalu bungkus dengan startCoord & endCoord asli
+      const midCoords = pathIds.slice(1, -1).map(id => UGM_GRAPH_NODES[id].coord);
+      return {
+        pathIds,
+        waypoints: [startCoord, ...midCoords, endCoord]
+      };
+    }
+
+    function evaluateRouteIspuExposure(routeCoords, slotRows) {
+      const exposed = [];
+      let maxIspu = 0;
+      let totalPenalty = 0;
+      const RADIUS_M = 175;
+
+      appState.observations.forEach(obs => {
+        const row = slotRows.find(r => r.lokasi.toLowerCase() === obs.name.toLowerCase());
+        if (!row) return;
+        let minD = Infinity;
+        for (let i = 0; i < routeCoords.length; i++) {
+          const d = haversineMeters(routeCoords[i], obs.coord);
+          if (d < minD) minD = d;
+        }
+        if (minD <= RADIUS_M) {
+          exposed.push({ name: obs.name, ispu: row.ispu, distM: Math.round(minD), kategori: row.kategori });
+          if (row.ispu > maxIspu) maxIspu = row.ispu;
+          totalPenalty += row.ispu > 100 ? (row.ispu - 80) * 0.028 : row.ispu * 0.002;
+        }
+      });
+      return { exposed, maxIspu, totalPenalty };
+    }
+
+    let dashNavMode = "auto"; // "auto" | "saved"
+    let dashMapPickMode = null; // null | "origin" | "dest"
+    let autoCustomOrigin = null;
+    let autoCustomDest = null;
+    let lastAutoGeneratedResult = null;
+
 
     // 4. TOP-LEVEL TAB SWITCHER (DASHBOARD <-> SETTING RUTE)
     let activeMainTab = "dashboard";
@@ -832,6 +1050,31 @@
       dashDestLayer = L.layerGroup().addTo(dashMap);
       dashRouteLayer = L.layerGroup().addTo(dashMap);
 
+      dashMap.on("click", (e) => {
+        if (!dashMapPickMode) return;
+        const pt = [parseFloat(e.latlng.lat.toFixed(6)), parseFloat(e.latlng.lng.toFixed(6))];
+        if (dashMapPickMode === "origin") {
+          autoCustomOrigin = pt;
+          const sel = document.getElementById("autoOriginSelect");
+          const customOpt = [...sel.options].find(o => o.value === "CUSTOM");
+          if (customOpt) customOpt.textContent = `📍 Peta (${pt[0].toFixed(4)}, ${pt[1].toFixed(4)})`;
+          sel.value = "CUSTOM";
+        } else if (dashMapPickMode === "dest") {
+          autoCustomDest = pt;
+          const sel = document.getElementById("autoDestSelect");
+          let customOpt = [...sel.options].find(o => o.value === "CUSTOM");
+          if (!customOpt) {
+            customOpt = document.createElement("option");
+            customOpt.value = "CUSTOM";
+            sel.appendChild(customOpt);
+          }
+          customOpt.textContent = `🎯 Peta (${pt[0].toFixed(4)}, ${pt[1].toFixed(4)})`;
+          sel.value = "CUSTOM";
+        }
+        setDashMapPickMode(null);
+        renderSmartAutoRoute();
+      });
+
       document.getElementById("btnResetMapView").addEventListener("click", () => {
         dashMap.flyTo(ugmCenter, 15, { duration: 0.8 });
       });
@@ -893,6 +1136,19 @@
       destSel.innerHTML = `<option value="ALL">Semua Titik Tujuan (${appState.destinations.length})</option>` +
         appState.destinations.map(d => `<option value="${d.id}">${d.name}</option>`).join("");
       if ([...destSel.options].some(o => o.value === prevDest)) destSel.value = prevDest;
+
+      // Sinkronkan dropdown Tujuan pada Panel Auto Saran Rute
+      const autoDestSel = document.getElementById("autoDestSelect");
+      if (autoDestSel) {
+        const prevAutoDest = autoDestSel.value;
+        autoDestSel.innerHTML = appState.destinations.map(d => `<option value="${d.id}">${d.name}</option>`).join("") +
+          `<option value="CUSTOM">${autoCustomDest ? `🎯 Peta (${autoCustomDest[0].toFixed(4)}, ${autoCustomDest[1].toFixed(4)})` : "🎯 Titik Kustom (Klik Peta)"}</option>`;
+        if (prevAutoDest && [...autoDestSel.options].some(o => o.value === prevAutoDest)) {
+          autoDestSel.value = prevAutoDest;
+        } else if (appState.destinations.length > 2) {
+          autoDestSel.value = appState.destinations[2].id; // Default GSP / Balairung agar efek alih rute langsung terlihat
+        }
+      }
 
       const routeSel = document.getElementById("dashboardRouteSelector");
       const prevRoute = routeSel.value;
@@ -1053,8 +1309,12 @@
         <div class="flex justify-between py-1"><span class="text-slate-700">Bundaran UGM → Gerbang Lembah (0.9 km)</span><span class="font-bold text-emerald-600">${tBL} mnt</span></div>
       `;
 
-      // Render Selected Route from Setting Rute onto Dashboard Map
-      renderSelectedDashboardRoute();
+      // Render Selected Route (Auto Saran Rute atau Rute Tersimpan) onto Dashboard Map
+      if (dashNavMode === "auto") {
+        renderSmartAutoRoute();
+      } else {
+        renderSelectedDashboardRoute();
+      }
 
       // Multidisciplinary Table
       document.getElementById("detailTableBody").innerHTML = slotRows.map(row => {
@@ -1216,6 +1476,262 @@
           iconSize: [140, 22], iconAnchor: [70, 11]
         });
         L.marker(coords[coords.length - 1], { icon: endIcon }).addTo(dashRouteLayer);
+
+        if (allBounds.isValid()) {
+          dashMap.fitBounds(allBounds, { padding: [45, 45], maxZoom: 16 });
+        }
+      }
+    }
+
+    function setDashNavMode(mode) {
+      dashNavMode = mode;
+      setDashMapPickMode(null);
+      const btnAuto = document.getElementById("btnNavModeAuto");
+      const btnSaved = document.getElementById("btnNavModeSaved");
+      const pAuto = document.getElementById("navAutoPanel");
+      const pSaved = document.getElementById("navSavedPanel");
+
+      if (mode === "auto") {
+        pAuto.classList.remove("hidden");
+        pSaved.classList.add("hidden");
+        btnAuto.className = "py-1.5 px-2.5 rounded-lg text-xs font-extrabold bg-[#073C64] text-white shadow-sm transition cursor-pointer";
+        btnSaved.className = "py-1.5 px-2.5 rounded-lg text-xs font-extrabold text-slate-600 hover:text-slate-900 transition cursor-pointer";
+        renderSmartAutoRoute();
+      } else {
+        pAuto.classList.add("hidden");
+        pSaved.classList.remove("hidden");
+        btnSaved.className = "py-1.5 px-2.5 rounded-lg text-xs font-extrabold bg-[#073C64] text-white shadow-sm transition cursor-pointer";
+        btnAuto.className = "py-1.5 px-2.5 rounded-lg text-xs font-extrabold text-slate-600 hover:text-slate-900 transition cursor-pointer";
+        renderSelectedDashboardRoute();
+      }
+    }
+
+    function setDashMapPickMode(mode) {
+      dashMapPickMode = mode;
+      const banner = document.getElementById("mapPickBanner");
+      const text = document.getElementById("mapPickBannerText");
+      const mapEl = document.getElementById("campusMap");
+      if (!mode) {
+        banner.classList.add("hidden");
+        if (mapEl) mapEl.style.cursor = "";
+      } else {
+        banner.classList.remove("hidden");
+        text.textContent = mode === "origin"
+          ? "🚩 Klik lokasi TITIK AWAL di peta sebelah kanan..."
+          : "🎯 Klik lokasi TITIK TUJUAN di peta sebelah kanan...";
+        if (mapEl) mapEl.style.cursor = "crosshair";
+      }
+    }
+
+    async function renderSmartAutoRoute() {
+      const box = document.getElementById("routeDecisionBox");
+      const saveBtn = document.getElementById("btnSaveAutoRoute");
+      const originVal = document.getElementById("autoOriginSelect").value;
+      const destVal = document.getElementById("autoDestSelect").value;
+
+      let startCoord = null, originLabel = "";
+      if (originVal === "CUSTOM") {
+        if (!autoCustomOrigin) {
+          setDashMapPickMode("origin");
+          box.className = "mt-4 rounded-xl p-4 border-l-4 bg-blue-50 border-blue-400 text-blue-950";
+          box.innerHTML = `<p class="text-xs font-bold">🚩 Silakan klik lokasi <strong>Titik Awal</strong> di peta sebelah kanan.</p>`;
+          saveBtn.classList.add("hidden");
+          return;
+        }
+        startCoord = autoCustomOrigin;
+        originLabel = `Titik Peta (${startCoord[0].toFixed(4)}, ${startCoord[1].toFixed(4)})`;
+      } else {
+        const parts = originVal.split(",").map(Number);
+        startCoord = [parts[0], parts[1]];
+        originLabel = document.getElementById("autoOriginSelect").selectedOptions[0]?.textContent || "Titik Awal";
+      }
+
+      let endCoord = null, destLabel = "", destId = "";
+      if (destVal === "CUSTOM") {
+        if (!autoCustomDest) {
+          setDashMapPickMode("dest");
+          box.className = "mt-4 rounded-xl p-4 border-l-4 bg-emerald-50 border-emerald-400 text-emerald-950";
+          box.innerHTML = `<p class="text-xs font-bold">🎯 Silakan klik lokasi <strong>Titik Tujuan</strong> di peta sebelah kanan.</p>`;
+          saveBtn.classList.add("hidden");
+          return;
+        }
+        endCoord = autoCustomDest;
+        destLabel = `Tujuan Kustom (${endCoord[0].toFixed(4)}, ${endCoord[1].toFixed(4)})`;
+      } else {
+        const dObj = appState.destinations.find(d => d.id === destVal);
+        if (!dObj) return;
+        endCoord = dObj.coord;
+        destLabel = dObj.name;
+        destId = dObj.id;
+      }
+
+      const selectedSlot = document.getElementById("slotSelector").value;
+      const slotRows = gamaflowData.filter(d => d.slot === selectedSlot);
+      const reqId = ++dashRouteReqSeq;
+
+      box.className = "mt-4 rounded-xl p-4 border-l-4 bg-slate-50 border-[#073C64] text-slate-700";
+      box.innerHTML = `<p class="text-xs font-bold animate-pulse">⚡ Menghitung saran rute sehat (Dijkstra Graf UGM + OSRM + Evaluasi ISPU ${selectedSlot})...</p>`;
+      saveBtn.classList.add("hidden");
+
+      // 1. Jalankan Dijkstra pada Graf UGM (Versi Sehat ber-penalti ISPU & Versi Terpendek)
+      const dijkstraHealthy = runUgmDijkstra(startCoord, endCoord, slotRows, true);
+      const dijkstraShort = runUgmDijkstra(startCoord, endCoord, slotRows, false);
+
+      // 2. Bangun daftar kandidat rute (OSRM Direct Alternatives + Dijkstra Healthy + Koridor Penyangga)
+      const candidateJobs = [];
+      candidateJobs.push(
+        fetchOsrmAlternatives(startCoord, endCoord).then(list =>
+          list.map((res, idx) => ({
+            tag: idx === 0 ? "Rute Langsung Tercepat (OSRM)" : `Alternatif OSRM #${idx + 1}`,
+            waypoints: [startCoord, endCoord],
+            res
+          }))
+        )
+      );
+
+      const viaPlans = [];
+      if (dijkstraHealthy && dijkstraHealthy.waypoints.length >= 2) {
+        viaPlans.push({ tag: "Koridor Sehat Dijkstra", waypoints: dijkstraHealthy.waypoints });
+      }
+      if (dijkstraShort && dijkstraShort.waypoints.length >= 2) {
+        const kShort = dijkstraShort.waypoints.map(c => c.join(",")).join("|");
+        const kHealth = dijkstraHealthy ? dijkstraHealthy.waypoints.map(c => c.join(",")).join("|") : "";
+        if (kShort !== kHealth) viaPlans.push({ tag: "Koridor Graf Terdekat", waypoints: dijkstraShort.waypoints });
+      }
+      // Tambahan koridor penyangga (Gerbang Lembah & Jl. Agro) untuk memastikan opsi anti-polusi selalu tersedia
+      viaPlans.push({ tag: "Alih Rute via Gerbang Lembah", waypoints: [startCoord, UGM_GRAPH_NODES.lembah.coord, endCoord] });
+      viaPlans.push({ tag: "Alih Rute via Jl. Olahraga", waypoints: [startCoord, UGM_GRAPH_NODES.olahraga.coord, endCoord] });
+
+      viaPlans.forEach(plan => {
+        candidateJobs.push(
+          fetchOsrmRoute(plan.waypoints, false).then(res => [{ tag: plan.tag, waypoints: plan.waypoints, res }])
+        );
+      });
+
+      const nested = await Promise.all(candidateJobs);
+      if (reqId !== dashRouteReqSeq) return;
+
+      const rawCandidates = nested.flat().filter(c => c.res && c.res.coords && c.res.coords.length > 1 && c.res.dist > 0);
+      if (!rawCandidates.length) {
+        box.className = "mt-4 rounded-xl p-4 border-l-4 bg-rose-50 border-rose-500 text-rose-900";
+        box.innerHTML = `<p class="text-xs font-bold">⚠️ Gagal menghubungi server routing OSRM. Periksa koneksi internet lalu coba lagi.</p>`;
+        return;
+      }
+
+      // 3. Evaluasi tiap kandidat: Jarak + Paparan ISPU + Penalti U-Turn, lalu deduplikasi
+      const seenKey = new Set();
+      const scored = [];
+      rawCandidates.forEach(c => {
+        const sig = `${Math.round(c.res.dist / 25)}|${c.res.streets.slice(0, 4).join(">")}`;
+        if (seenKey.has(sig)) return;
+        seenKey.add(sig);
+
+        const distKm = c.res.dist / 1000;
+        const evalIspu = evaluateRouteIspuExposure(c.res.coords, slotRows);
+        const uturnPen = (c.res.uturns || 0) * 1.8;
+        const score = distKm + evalIspu.totalPenalty + uturnPen;
+        scored.push({ ...c, distKm, evalIspu, score });
+      });
+
+      // Urutkan berdasarkan skor terbaik (sehat + dekat + bebas U-turn)
+      scored.sort((a, b) => a.score - b.score);
+      const best = scored[0];
+      // Cari pembanding rute terpendek (jarak murni) jika berbeda dari best
+      const fastest = [...scored].sort((a, b) => a.distKm - b.distKm)[0];
+      const hasComparison = fastest && fastest !== best && Math.abs(fastest.distKm - best.distKm) > 0.05;
+
+      const isDetourAlert = best.evalIspu.maxIspu <= 100 && hasComparison && fastest.evalIspu.maxIspu > 100;
+      const isStillExposed = best.evalIspu.maxIspu > 100;
+      lastAutoGeneratedResult = {
+        originLabel, destLabel, destId,
+        waypoints: best.waypoints,
+        distKm: best.distKm,
+        streets: best.res.streets,
+        isAlert: isDetourAlert || isStillExposed,
+        note: isDetourAlert
+          ? `Rute sehat hasil auto-generate (${best.tag}). Menghindari zona ISPU tinggi (${fastest.evalIspu.exposed.filter(e => e.ispu > 100).map(e => `${e.name}: ${e.ispu.toFixed(0)}`).join(", ")}) dengan tambahan jarak +${(best.distKm - fastest.distKm).toFixed(2)} km.`
+          : `Rute optimal hasil auto-generate (${best.tag}) menuju ${destLabel} pada slot ${selectedSlot}.`
+      };
+      saveBtn.classList.remove("hidden");
+
+      // 4. Render Panel Penjelasan Rekomendasi
+      const avoidedZones = hasComparison
+        ? fastest.evalIspu.exposed.filter(e => e.ispu > 100 && !best.evalIspu.exposed.some(b => b.name === e.name))
+        : [];
+      const exposedBadges = best.evalIspu.exposed.length
+        ? best.evalIspu.exposed.map(e => {
+            const st = getIspuStyle(e.ispu);
+            return `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${st.bg} ${st.text} border ${st.border}">${e.name}: ISPU ${e.ispu.toFixed(0)}</span>`;
+          }).join(" ")
+        : `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">🌱 Bebas Zona Kemacetan/Emisi Tinggi</span>`;
+
+      const compareHtml = avoidedZones.length
+        ? `<div class="mt-2 p-2 rounded-lg bg-white/80 border border-emerald-200 text-[11px] text-emerald-900">
+             🛡️ <strong>Berhasil menghindari:</strong> ${avoidedZones.map(z => `${z.name} (ISPU ${z.ispu.toFixed(0)})`).join(", ")}
+             • Selisih jarak dari rute terpendek: <strong>+${(best.distKm - fastest.distKm).toFixed(2)} km</strong>
+           </div>`
+        : (hasComparison
+            ? `<div class="mt-2 p-2 rounded-lg bg-white/70 border border-slate-200 text-[11px] text-slate-700">
+                 ℹ️ Rute pembanding terpendek (${fastest.distKm.toFixed(2)} km) ditampilkan sebagai garis putus-putus abu-abu di peta.
+               </div>`
+            : "");
+
+      const streetHtml = best.res.streets.length
+        ? `<div class="mt-2.5 pt-2.5 border-t ${isStillExposed ? "border-amber-300/60" : "border-emerald-300/60"}">
+             <p class="text-[10px] font-extrabold uppercase tracking-wider opacity-75 mb-1.5">🛣️ Urutan Ruas Jalan Disarankan:</p>
+             <div class="flex flex-wrap items-center gap-1 text-[11px] font-bold leading-snug">
+               ${best.res.streets.map((s, idx) =>
+                 `<span class="px-2 py-0.5 rounded-md bg-white/90 border border-slate-200 text-slate-800 shadow-sm">${s}</span>` +
+                 (idx < best.res.streets.length - 1 ? `<span class="opacity-60 font-black">→</span>` : "")
+               ).join("")}
+             </div>
+           </div>`
+        : "";
+
+      box.className = `mt-4 rounded-xl p-4 border-l-4 transition-all ${
+        isStillExposed ? "bg-amber-50 border-amber-500 text-amber-950" : "bg-emerald-50 border-emerald-500 text-emerald-950"
+      }`;
+      box.innerHTML = `
+        <div class="flex items-start justify-between gap-2 mb-1.5">
+          <p class="text-xs sm:text-sm font-black">✨ Saran Rute Sehat (${best.tag})</p>
+          <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-white/90 border border-slate-200 shrink-0">📏 ${best.distKm.toFixed(2)} km</span>
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5 mb-1.5">${exposedBadges}</div>
+        ${compareHtml}
+        ${streetHtml}
+      `;
+
+      // 5. Gambar ke Peta Dashboard (Rute Pembanding + Saran Rute Sehat Utama)
+      if (dashMap && dashRouteLayer) {
+        dashRouteLayer.clearLayers();
+        const allBounds = L.latLngBounds([]);
+
+        if (hasComparison) {
+          const cmpLine = L.polyline(fastest.res.coords, {
+            color: "#64748B", weight: 5, opacity: 0.65, dashArray: "8, 6", lineCap: "round", lineJoin: "round"
+          }).addTo(dashRouteLayer);
+          cmpLine.bindTooltip(`Pembanding Terpendek (${fastest.distKm.toFixed(2)} km • Max ISPU ${fastest.evalIspu.maxIspu.toFixed(0)})`, { sticky: true });
+          allBounds.extend(cmpLine.getBounds());
+        }
+
+        const mainCoords = best.res.coords;
+        L.polyline(mainCoords, { color: "#073C64", weight: 9, opacity: 0.85, lineCap: "round", lineJoin: "round" }).addTo(dashRouteLayer);
+        const line = L.polyline(mainCoords, { color: isDetourAlert ? "#FBB03B" : "#10B981", weight: 5, opacity: 1, lineCap: "round", lineJoin: "round" }).addTo(dashRouteLayer);
+        allBounds.extend(line.getBounds());
+
+        const startIcon = L.divIcon({
+          className: "map-flag-start",
+          html: `<div class="bg-[#073C64] text-white font-bold text-[10px] px-2.5 py-0.5 rounded-full shadow-md border-2 border-white whitespace-nowrap">🚩 Awal</div>`,
+          iconSize: [56, 22], iconAnchor: [28, 11]
+        });
+        L.marker(mainCoords[0], { icon: startIcon }).addTo(dashRouteLayer);
+
+        const endIcon = L.divIcon({
+          className: "map-flag-end",
+          html: `<div class="bg-emerald-600 text-white font-bold text-[10px] px-2.5 py-0.5 rounded-full shadow-md border-2 border-white whitespace-nowrap">🎯 ${destLabel} (${best.distKm.toFixed(2)} km)</div>`,
+          iconSize: [160, 22], iconAnchor: [80, 11]
+        });
+        L.marker(mainCoords[mainCoords.length - 1], { icon: endIcon }).addTo(dashRouteLayer);
 
         if (allBounds.isValid()) {
           dashMap.fitBounds(allBounds, { padding: [45, 45], maxZoom: 16 });
@@ -1779,6 +2295,48 @@
         resetRouteForm();
         renderSettingWorkspace();
       }
+    });
+
+    // 7B. EVENT LISTENERS AUTO SARAN RUTE
+    document.getElementById("btnNavModeAuto").addEventListener("click", () => setDashNavMode("auto"));
+    document.getElementById("btnNavModeSaved").addEventListener("click", () => setDashNavMode("saved"));
+    document.getElementById("btnPickOriginMap").addEventListener("click", () => setDashMapPickMode("origin"));
+    document.getElementById("btnPickDestMap").addEventListener("click", () => setDashMapPickMode("dest"));
+    document.getElementById("btnCancelMapPick").addEventListener("click", () => setDashMapPickMode(null));
+    document.getElementById("autoOriginSelect").addEventListener("change", () => {
+      if (document.getElementById("autoOriginSelect").value === "CUSTOM" && !autoCustomOrigin) {
+        setDashMapPickMode("origin");
+      } else {
+        setDashMapPickMode(null);
+        renderSmartAutoRoute();
+      }
+    });
+    document.getElementById("autoDestSelect").addEventListener("change", () => {
+      if (document.getElementById("autoDestSelect").value === "CUSTOM" && !autoCustomDest) {
+        setDashMapPickMode("dest");
+      } else {
+        setDashMapPickMode(null);
+        renderSmartAutoRoute();
+      }
+    });
+    document.getElementById("btnGenerateAutoRoute").addEventListener("click", () => renderSmartAutoRoute());
+    document.getElementById("btnSaveAutoRoute").addEventListener("click", () => {
+      if (!lastAutoGeneratedResult) return;
+      const r = lastAutoGeneratedResult;
+      const newRoute = {
+        id: "rt_auto_" + Date.now(),
+        name: `Auto: ${r.originLabel.split("—")[0].trim()} → ${r.destLabel}`,
+        destId: r.destId || (appState.destinations[0] ? appState.destinations[0].id : ""),
+        obsId: "",
+        type: r.isAlert ? "alert" : "normal",
+        antiUTurn: false,
+        waypoints: r.waypoints.map(c => [parseFloat(c[0].toFixed(6)), parseFloat(c[1].toFixed(6))]),
+        note: r.note
+      };
+      appState.routes.push(newRoute);
+      saveAppState();
+      syncDashboardRouteSelectors();
+      alert(`Rute "${newRoute.name}" berhasil disimpan ke Daftar Rute Tersimpan & Tab Setting Rute!`);
     });
 
     // 8. INIT ON LOAD
