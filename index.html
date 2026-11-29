@@ -331,11 +331,18 @@
         </p>
       </div>
       <div class="flex flex-wrap items-center gap-2">
+        <button id="btnDownloadJson" type="button" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition cursor-pointer">
+          💾 Save .json
+        </button>
+        <button id="btnUploadJson" type="button" class="px-3 py-2 rounded-xl bg-blue-50 hover:bg-blue-100 text-[#073C64] border border-blue-200 text-xs font-bold transition cursor-pointer">
+          📂 Muat .json
+        </button>
+        <input id="inputJsonFile" type="file" accept=".json,application/json" class="hidden" />
         <button id="btnCopyJson" type="button" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition cursor-pointer">
           📋 Salin JSON
         </button>
         <button id="btnImportJson" type="button" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition cursor-pointer">
-          📥 Import JSON
+          📥 Paste JSON
         </button>
         <button id="btnResetDefault" type="button" class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold transition cursor-pointer">
           🔄 Reset Default
@@ -1693,7 +1700,49 @@
       renderSettingWorkspace();
     });
 
-    // JSON Export / Import / Reset
+    // JSON Download / Upload / Copy / Paste / Reset
+    document.getElementById("btnDownloadJson").addEventListener("click", () => {
+      const txt = JSON.stringify(appState, null, 2);
+      const blob = new Blob([txt], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      const ts = new Date().toISOString().slice(0, 10);
+      a.href = url;
+      a.download = `gamaflow-rute-${ts}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    });
+
+    document.getElementById("btnUploadJson").addEventListener("click", () => {
+      document.getElementById("inputJsonFile").click();
+    });
+
+    document.getElementById("inputJsonFile").addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (Array.isArray(parsed.observations) && Array.isArray(parsed.destinations) && Array.isArray(parsed.routes)) {
+            appState = ensureCoreObservations(parsed);
+            saveAppState();
+            resetRouteForm();
+            renderSettingWorkspace();
+            alert(`File "${file.name}" berhasil dimuat! (${appState.routes.length} rute aktif)`);
+          } else {
+            alert("Format file JSON tidak valid.");
+          }
+        } catch (err) {
+          alert("Gagal membaca file JSON: " + err.message);
+        }
+        e.target.value = "";
+      };
+      reader.readAsText(file);
+    });
+
     document.getElementById("btnCopyJson").addEventListener("click", async () => {
       const txt = JSON.stringify(appState, null, 2);
       try {
