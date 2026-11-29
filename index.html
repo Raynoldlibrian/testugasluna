@@ -836,6 +836,8 @@
       sudirman:  { name: "Jl. Jend. Sudirman", coord: [-7.782952, 110.372341] },
       cikditiro: { name: "Jl. Cik Di Tiro", coord: [-7.782773, 110.374940] },
       sardjito:  { name: "Jl. Prof. Dr. Sardjito", coord: [-7.778244, 110.369268] },
+      monjali:   { name: "Jl. AM Sangaji / Karangwaru", coord: [-7.772000, 110.368500] },
+      kesehatan: { name: "Jl. Kesehatan / Utara RS Sardjito", coord: [-7.765744, 110.375271] },
       mirota:    { name: "Simpang Terban / Mirota", coord: [-7.775899, 110.373842], obsName: "Simpang Terban / Mirota" },
       bundaran:  { name: "Bundaran UGM", coord: [-7.775523, 110.376178], obsName: "Bundaran UGM" },
       colombo_e: { name: "Jl. Colombo Timur", coord: [-7.776335, 110.379667] },
@@ -857,7 +859,10 @@
     // Graf berarah menghormati aturan satu-arah Yogyakarta & UGM
     const UGM_GRAPH_EDGES = [
       ["sudirman", "cikditiro"], ["cikditiro", "bundaran"], ["cikditiro", "colombo_e"], ["cikditiro", "olahraga"],
-      ["sardjito", "mirota"], ["mirota", "bundaran"], ["mirota", "gsp"], ["mirota", "fmipa"], ["mirota", "colombo_e"],
+      ["sardjito", "mirota"], ["sardjito", "monjali"], ["sardjito", "sudirman"],
+      ["monjali", "pogung"], ["monjali", "kesehatan"], ["monjali", "fmipa"],
+      ["kesehatan", "fmipa"], ["kesehatan", "persatuan"], ["kesehatan", "gsp"],
+      ["mirota", "bundaran"], ["mirota", "gsp"], ["mirota", "fmipa"], ["mirota", "colombo_e"],
       ["bundaran", "gsp"], ["bundaran", "fmipa"], ["bundaran", "colombo_e"],
       ["colombo_e", "lembah"], ["lembah", "wisdom"], ["lembah", "olahraga"], ["olahraga", "gsp"],
       ["gejayan", "colombo_w"], ["gejayan", "lembah"], ["gejayan", "olahraga"], ["colombo_w", "bundaran"], ["colombo_w", "fmipa"],
@@ -898,7 +903,7 @@
           const obsName = UGM_GRAPH_NODES[v].obsName;
           if (obsName && v !== endId) {
             const row = slotRows.find(r => r.lokasi.toLowerCase() === obsName.toLowerCase());
-            if (row && row.ispu > 100) penalty = (row.ispu - 80) * 0.035;
+            if (row && row.ispu > 100) penalty = (row.ispu - 70) * 0.055;
           }
         }
         adj[u].push({ to: v, w: distKm + penalty });
@@ -950,7 +955,7 @@
         if (minD <= RADIUS_M) {
           exposed.push({ name: obs.name, ispu: row.ispu, distM: Math.round(minD), kategori: row.kategori });
           if (row.ispu > maxIspu) maxIspu = row.ispu;
-          totalPenalty += row.ispu > 100 ? (row.ispu - 80) * 0.028 : row.ispu * 0.002;
+          totalPenalty += row.ispu > 100 ? (row.ispu - 70) * 0.045 : row.ispu * 0.002;
         }
       });
       return { exposed, maxIspu, totalPenalty };
@@ -1598,7 +1603,9 @@
         const kHealth = dijkstraHealthy ? dijkstraHealthy.waypoints.map(c => c.join(",")).join("|") : "";
         if (kShort !== kHealth) viaPlans.push({ tag: "Koridor Graf Terdekat", waypoints: dijkstraShort.waypoints });
       }
-      // Tambahan koridor penyangga (Gerbang Lembah & Jl. Agro) untuk memastikan opsi anti-polusi selalu tersedia
+      // Tambahan koridor penyangga (Utara Monjali/Pogung, Cik Di Tiro, Gerbang Lembah, Jl. Olahraga) agar selalu ada jalur bebas polusi dari segala arah
+      viaPlans.push({ tag: "Alih Rute via Karangwaru / Pogung", waypoints: [startCoord, UGM_GRAPH_NODES.monjali.coord, UGM_GRAPH_NODES.kesehatan.coord, endCoord] });
+      viaPlans.push({ tag: "Alih Rute via Jl. Cik Di Tiro", waypoints: [startCoord, UGM_GRAPH_NODES.cikditiro.coord, endCoord] });
       viaPlans.push({ tag: "Alih Rute via Gerbang Lembah", waypoints: [startCoord, UGM_GRAPH_NODES.lembah.coord, endCoord] });
       viaPlans.push({ tag: "Alih Rute via Jl. Olahraga", waypoints: [startCoord, UGM_GRAPH_NODES.olahraga.coord, endCoord] });
 
